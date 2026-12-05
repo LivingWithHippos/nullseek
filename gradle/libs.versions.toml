@@ -44,9 +44,9 @@ minSdk = "27"
 # @keep
 targetSdk = "37"
 # @keep
-versionCode = "6"
+versionCode = "7"
 # @keep
-versionName = "0.6"
+versionName = "0.7"
 
 [libraries]
 countly-sdk = { module = "ly.count.android:sdk", version.ref = "countly" }
