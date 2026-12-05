@@ -159,6 +159,12 @@
     <string name="download_zip_preference_uncompressed">Always uncompressed</string>
     <string name="settings_title">Settings</string>
     <string name="settings_downloads_section">Downloads</string>
+    <string name="settings_section_accounts">Accounts &amp; services</string>
+    <string name="settings_section_appearance">Appearance</string>
+    <string name="settings_section_lists_search">Lists &amp; search</string>
+    <string name="settings_section_widgets">Widgets</string>
+    <string name="settings_section_data">Data</string>
+    <string name="settings_section_support">Support</string>
     <string name="expand_menu">Expand menu</string>
     <string name="action_open_with">Open with</string>
     <string name="open_with_no_app">No app found to open this link</string>

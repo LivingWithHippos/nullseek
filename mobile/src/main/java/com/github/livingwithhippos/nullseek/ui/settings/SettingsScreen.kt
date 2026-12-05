@@ -6,8 +6,10 @@ import android.content.ComponentName
 import android.content.Context
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -315,94 +317,119 @@ fun SettingsScreen(
                     .fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
+            SettingsSection(R.string.settings_section_accounts) {
+                NavigationSettingCard(
+                    title = R.string.providers_title,
+                    summary = R.string.providers_summary,
+                    onClick = onNavigateToProviders,
+                )
 
-            NavigationSettingCard(
-                title = R.string.external_services_title,
-                summary = R.string.external_services_summary,
-                onClick = {
-                    if (externalDisclaimerAccepted) {
-                        onNavigateToExternalServices()
-                    } else {
-                        showExternalDisclaimerDialog = true
-                    }
-                },
-            )
-
-            NavigationSettingCard(
-                title = R.string.providers_title,
-                summary = R.string.providers_summary,
-                onClick = onNavigateToProviders,
-            )
-
-            LanguageSettingsCard()
-
-            WidgetsSettingsCard(
-                onPinDownloadsWidgetClick = onPinDownloadsWidgetClick,
-                onPinQuickActionsWidgetClick = onPinQuickActionsWidgetClick,
-            )
-
-            ThemeSettingsCard(
-                themeMode = themeMode,
-                onThemeModeSelected = onThemeModeSelected,
-                themeColor = themeColor,
-                onThemeColorSelected = onThemeColorSelected,
-                useStandardFont = useStandardFont,
-                onUseStandardFontChanged = onUseStandardFontChanged,
-            )
-
-            DownloadFormatSettingsCard(mode = downloadZipMode, onModeSelected = onDownloadZipModeSelected)
-
-            SwitchSettingCard(
-                title = R.string.playlist_sort_title,
-                summary = R.string.playlist_sort_summary,
-                checked = playlistSortByName,
-                onCheckedChange = onPlaylistSortByNameChanged,
-            )
-
-            DefaultSeedingSettingsCard(option = defaultSeedingOption, onOptionSelected = onDefaultSeedingOptionSelected)
-
-            SwitchSettingCard(
-                title = R.string.search_auto_add_download_title,
-                summary = R.string.search_auto_add_download_summary,
-                checked = searchAutoAddDownload,
-                onCheckedChange = onSearchAutoAddDownloadChanged,
-            )
-
-            SwitchSettingCard(
-                title = R.string.search_check_cache_title,
-                summary = R.string.search_check_cache_summary,
-                checked = searchCheckCache,
-                onCheckedChange = onSearchCheckCacheChanged,
-            )
-
-            SwitchSettingCard(
-                title = R.string.imdb_details_expanded_title,
-                summary = R.string.imdb_details_expanded_summary,
-                checked = imdbDetailsExpanded,
-                onCheckedChange = onImdbDetailsExpandedChanged,
-            )
-
-            SwitchSettingCard(
-                title = R.string.filter_files_full_path_title,
-                summary = R.string.filter_files_full_path_summary,
-                checked = filterFilesFullPath,
-                onCheckedChange = onFilterFilesFullPathChanged,
-            )
-
-            PagingLoadSizeSettingsCard(pagingLoadSize = pagingLoadSize, onPagingLoadSizeSelected = onPagingLoadSizeSelected)
-
-            BackupSettingsCard(
-                isBusy = isBackupBusy,
-                onCreateBackup = onCreateBackup,
-                onRestoreClick = { showRestoreConfirmDialog = true },
-            )
-
-            if (showDonations) {
-                DonationSettingsCard()
+                NavigationSettingCard(
+                    title = R.string.external_services_title,
+                    summary = R.string.external_services_summary,
+                    onClick = {
+                        if (externalDisclaimerAccepted) {
+                            onNavigateToExternalServices()
+                        } else {
+                            showExternalDisclaimerDialog = true
+                        }
+                    },
+                )
             }
 
-            AboutSettingsCard()
+            SettingsSection(R.string.settings_section_appearance) {
+                ThemeSettingsCard(
+                    themeMode = themeMode,
+                    onThemeModeSelected = onThemeModeSelected,
+                    themeColor = themeColor,
+                    onThemeColorSelected = onThemeColorSelected,
+                    useStandardFont = useStandardFont,
+                    onUseStandardFontChanged = onUseStandardFontChanged,
+                )
+
+                LanguageSettingsCard()
+            }
+
+            SettingsSection(R.string.settings_downloads_section) {
+                DownloadFormatSettingsCard(mode = downloadZipMode, onModeSelected = onDownloadZipModeSelected)
+
+                DefaultSeedingSettingsCard(option = defaultSeedingOption, onOptionSelected = onDefaultSeedingOptionSelected)
+
+                SwitchSettingCard(
+                    title = R.string.playlist_sort_title,
+                    summary = R.string.playlist_sort_summary,
+                    checked = playlistSortByName,
+                    onCheckedChange = onPlaylistSortByNameChanged,
+                )
+
+                SwitchSettingCard(
+                    title = R.string.filter_files_full_path_title,
+                    summary = R.string.filter_files_full_path_summary,
+                    checked = filterFilesFullPath,
+                    onCheckedChange = onFilterFilesFullPathChanged,
+                )
+            }
+
+            SettingsSection(R.string.settings_section_lists_search) {
+                PagingLoadSizeSettingsCard(pagingLoadSize = pagingLoadSize, onPagingLoadSizeSelected = onPagingLoadSizeSelected)
+
+                SwitchSettingCard(
+                    title = R.string.search_auto_add_download_title,
+                    summary = R.string.search_auto_add_download_summary,
+                    checked = searchAutoAddDownload,
+                    onCheckedChange = onSearchAutoAddDownloadChanged,
+                )
+
+                SwitchSettingCard(
+                    title = R.string.search_check_cache_title,
+                    summary = R.string.search_check_cache_summary,
+                    checked = searchCheckCache,
+                    onCheckedChange = onSearchCheckCacheChanged,
+                )
+
+                SwitchSettingCard(
+                    title = R.string.imdb_details_expanded_title,
+                    summary = R.string.imdb_details_expanded_summary,
+                    checked = imdbDetailsExpanded,
+                    onCheckedChange = onImdbDetailsExpandedChanged,
+                )
+            }
+
+            SettingsSection(R.string.settings_section_widgets) {
+                WidgetsSettingsCard(
+                    onPinDownloadsWidgetClick = onPinDownloadsWidgetClick,
+                    onPinQuickActionsWidgetClick = onPinQuickActionsWidgetClick,
+                )
+            }
+
+            SettingsSection(R.string.settings_section_data) {
+                BackupSettingsCard(
+                    isBusy = isBackupBusy,
+                    onCreateBackup = onCreateBackup,
+                    onRestoreClick = { showRestoreConfirmDialog = true },
+                )
+            }
+
+            SettingsSection(R.string.settings_section_support) {
+                if (showDonations) {
+                    DonationSettingsCard()
+                }
+
+                AboutSettingsCard()
+            }
         }
+    }
+}
+
+/** A header followed by its cards, spaced a bit tighter than the groups themselves. */
+@Composable
+private fun SettingsSection(
+    @StringRes title: Int,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        SettingsSectionHeader(title)
+        content()
     }
 }
 

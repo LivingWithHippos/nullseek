@@ -63,6 +63,19 @@ import com.github.livingwithhippos.nullseek.ui.theme.TextButton
 import com.github.livingwithhippos.nullseek.ui.theme.shouldUseDarkTheme
 import com.github.livingwithhippos.nullseek.ui.theme.swatchColor
 
+/** Title of a group of related settings. */
+@Composable
+internal fun SettingsSectionHeader(
+    @StringRes title: Int,
+) {
+    Text(
+        text = stringResource(id = title),
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.padding(start = 4.dp, top = 8.dp),
+    )
+}
+
 /** A clickable card that opens another screen. */
 @Composable
 internal fun NavigationSettingCard(
