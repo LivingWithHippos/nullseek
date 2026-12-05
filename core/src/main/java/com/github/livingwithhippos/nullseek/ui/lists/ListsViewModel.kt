@@ -26,7 +26,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
-import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.asSharedFlow
@@ -40,6 +39,7 @@ import org.koin.core.annotation.KoinViewModel
 class ListsViewModel(
     private val debridProvider: DebridServiceProvider,
     preferencesRepository: PreferencesRepository,
+    private val invalidator: ListsInvalidator,
 ) : ViewModel() {
     // one per list: a quick repeated pull to refresh reads TorBox's cached list instead of bypassing it
     private val torrentsGate = FreshLoadGate()
@@ -67,11 +67,25 @@ class ListsViewModel(
     // one flow per list, so collectors keep the same instance across recompositions
     private val refreshes: Map<ListKind, Flow<Unit>> =
         ListKind.entries.associateWith { kind ->
-            events.filterIsInstance<ListsEvent.Refresh>().filter { it.kind == kind }.map { }
+            invalidator.stale
+                .map { kind in it }
+                .distinctUntilChanged()
+                .filter { it }
+                .map { }
         }
 
-    /** Emits when [kind]'s list should be reloaded, e.g. after a delete. */
+    /**
+     * Emits when [kind]'s list changed elsewhere (an add, a delete) and should be reloaded.
+     * Pending changes are replayed when collecting starts, e.g. when coming back to the lists.
+     * Call [refreshHandled] before refreshing the list.
+     */
     fun refreshRequests(kind: ListKind): Flow<Unit> = refreshes.getValue(kind)
+
+    /** Makes the next load of [kind] bypass the provider's cache and marks the change as handled. */
+    fun refreshHandled(kind: ListKind) {
+        gate(kind).requestFresh()
+        invalidator.consume(kind)
+    }
 
     private fun gate(kind: ListKind): FreshLoadGate =
         when (kind) {
@@ -101,8 +115,7 @@ class ListsViewModel(
         viewModelScope.launch {
             when (service.call(id)) {
                 is DebridResult.Ok -> {
-                    gate(kind).requestFresh()
-                    _events.emit(ListsEvent.Refresh(kind))
+                    invalidator.invalidate(kind)
                     _events.emit(ListsEvent.ShowMessage("${label.replaceFirstChar { it.uppercase() }} deleted"))
                 }
 
@@ -162,11 +175,6 @@ class ListsViewModel(
 enum class ListKind { TORRENTS, WEB, USENET }
 
 sealed interface ListsEvent {
-    /** The list should be reloaded; its next load already bypasses the provider's cache. */
-    data class Refresh(
-        val kind: ListKind,
-    ) : ListsEvent
-
     data class ShowMessage(
         val message: String,
     ) : ListsEvent

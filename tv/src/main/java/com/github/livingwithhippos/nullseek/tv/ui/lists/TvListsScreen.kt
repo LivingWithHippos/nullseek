@@ -106,14 +106,20 @@ fun TvListsScreen(
     LaunchedEffect(viewModel) {
         viewModel.events.collect { event ->
             when (event) {
-                is ListsEvent.Refresh ->
-                    when (event.kind) {
-                        ListKind.TORRENTS -> torrents.refresh()
-                        ListKind.WEB -> webDownloads.refresh()
-                        ListKind.USENET -> usenetDownloads.refresh()
-                    }
-
                 is ListsEvent.ShowMessage -> messenger.show(event.message)
+            }
+        }
+    }
+    // reload a list, bypassing the provider's cache, when it changed elsewhere (an add, a delete)
+    listOf(
+        ListKind.TORRENTS to torrents,
+        ListKind.WEB to webDownloads,
+        ListKind.USENET to usenetDownloads,
+    ).forEach { (kind, items) ->
+        LaunchedEffect(viewModel, kind) {
+            viewModel.refreshRequests(kind).collect {
+                viewModel.refreshHandled(kind)
+                items.refresh()
             }
         }
     }

@@ -70,13 +70,20 @@ fun UsenetScreen(
     closeDetails: () -> Unit,
     // deletes the item with this id in the background
     onDelete: (id: String) -> Unit = {},
-    // emits when the list has to be reloaded, e.g. after a delete
+    // emits when the list changed elsewhere (an add, a delete) and has to be reloaded
     refreshRequests: Flow<Unit> = emptyFlow(),
+    // called right before that reload, so it bypasses the provider's cache
+    onRefreshHandled: () -> Unit = {},
 ) {
     val context = LocalContext.current
     // collected here so the list can be refreshed while the details are shown
     val lazyPagingItems = flow.collectAsLazyPagingItems()
-    LaunchedEffect(refreshRequests) { refreshRequests.collect { lazyPagingItems.refresh() } }
+    LaunchedEffect(refreshRequests) {
+        refreshRequests.collect {
+            onRefreshHandled()
+            lazyPagingItems.refresh()
+        }
+    }
     // kept here so the query survives opening/closing the details
     var query by rememberSaveable { mutableStateOf("") }
 

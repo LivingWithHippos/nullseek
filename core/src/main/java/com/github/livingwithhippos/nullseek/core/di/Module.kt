@@ -43,6 +43,7 @@ import com.github.livingwithhippos.nullseek.data.repository.PreferencesRepositor
 import com.github.livingwithhippos.nullseek.ui.addons.AddonsViewModel
 import com.github.livingwithhippos.nullseek.ui.externalservices.ExternalServicesViewModel
 import com.github.livingwithhippos.nullseek.ui.externalservices.IndexersViewModel
+import com.github.livingwithhippos.nullseek.ui.lists.ListsInvalidator
 import com.github.livingwithhippos.nullseek.ui.lists.ListsViewModel
 import com.github.livingwithhippos.nullseek.ui.lists.torrent.TorrentDetailViewModel
 import com.github.livingwithhippos.nullseek.ui.lists.usenet.UsenetDetailViewModel
@@ -221,6 +222,7 @@ private fun repositoryModule(debug: Boolean = false) =
         single { DownloadCreator(get()) }
         single { CacheChecker(get()) }
         single { AddonSearchHelper(get()) }
+        single { ListsInvalidator() }
     }
 
 /** ViewModels shared by the mobile and TV apps. */

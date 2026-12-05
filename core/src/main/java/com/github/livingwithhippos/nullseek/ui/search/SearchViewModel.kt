@@ -25,6 +25,8 @@ import com.github.livingwithhippos.nullseek.data.repository.DownloadCreator
 import com.github.livingwithhippos.nullseek.data.repository.ExternalServicesRepository
 import com.github.livingwithhippos.nullseek.data.repository.IndexersRepository
 import com.github.livingwithhippos.nullseek.data.repository.PreferencesRepository
+import com.github.livingwithhippos.nullseek.ui.lists.ListsInvalidator
+import com.github.livingwithhippos.nullseek.ui.lists.toListKind
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
@@ -275,6 +277,7 @@ class SearchViewModel(
     private val cacheChecker: CacheChecker,
     private val imdbFavouriteDao: ImdbFavouriteDao,
     private val debridProvider: DebridServiceProvider,
+    private val listsInvalidator: ListsInvalidator,
 ) : ViewModel() {
     /** Starred IMDb titles, newest first. */
     val favourites: StateFlow<List<ImdbTitleResult>> =
@@ -828,6 +831,7 @@ class SearchViewModel(
             val seeding = preferencesRepository.getDefaultSeedingOption().apiValue
             val result = runCatching { downloadCreator.createFromLink(link, seedingOption = seeding, autoSelectAll = true) }.getOrNull()
             _addingDownload.value = false
+            if (result is DebridResult.Ok) listsInvalidator.invalidate(result.value.kind.toListKind())
             _downloadEvents.tryEmit(result is DebridResult.Ok)
         }
     }

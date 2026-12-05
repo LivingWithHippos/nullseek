@@ -124,6 +124,7 @@ fun ListsScreen(
                         flow = torrentFlow,
                         onDelete = viewModel::deleteTorrent,
                         refreshRequests = viewModel.refreshRequests(ListKind.TORRENTS),
+                        onRefreshHandled = { viewModel.refreshHandled(ListKind.TORRENTS) },
                     )
                 }
 
@@ -138,6 +139,7 @@ fun ListsScreen(
                         flow = webFlow,
                         onDelete = viewModel::deleteWeb,
                         refreshRequests = viewModel.refreshRequests(ListKind.WEB),
+                        onRefreshHandled = { viewModel.refreshHandled(ListKind.WEB) },
                     )
                 }
 
@@ -152,6 +154,7 @@ fun ListsScreen(
                         flow = usenetFlow,
                         onDelete = viewModel::deleteUsenet,
                         refreshRequests = viewModel.refreshRequests(ListKind.USENET),
+                        onRefreshHandled = { viewModel.refreshHandled(ListKind.USENET) },
                     )
                 }
             }

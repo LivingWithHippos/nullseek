@@ -27,6 +27,8 @@ import com.github.livingwithhippos.nullseek.data.model.ExternalServiceCategory
 import com.github.livingwithhippos.nullseek.data.repository.DownloadZipMode
 import com.github.livingwithhippos.nullseek.data.repository.ExternalServicesRepository
 import com.github.livingwithhippos.nullseek.data.repository.PreferencesRepository
+import com.github.livingwithhippos.nullseek.ui.lists.ListKind
+import com.github.livingwithhippos.nullseek.ui.lists.ListsInvalidator
 import com.github.livingwithhippos.nullseek.ui.lists.PLAYLIST_MIME_TYPE
 import com.github.livingwithhippos.nullseek.ui.lists.UnlockedFile
 import com.github.livingwithhippos.nullseek.ui.lists.buildM3u8Playlist
@@ -129,6 +131,7 @@ class TorrentDetailViewModel(
     private val debridProvider: DebridServiceProvider,
     private val preferencesRepository: PreferencesRepository,
     private val externalServicesRepository: ExternalServicesRepository,
+    private val listsInvalidator: ListsInvalidator,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(TorrentDetailUiState())
     val uiState = _uiState.asStateFlow()
@@ -766,6 +769,7 @@ class TorrentDetailViewModel(
                 return@launch
             }
             val newId = (added as DebridResult.Ok).value.id
+            listsInvalidator.invalidate(ListKind.TORRENTS)
             when (val outcome = service.awaitConversion(newId)) {
                 is ConversionOutcome.NeedsSelection -> {
                     _uiState.value =
@@ -829,7 +833,11 @@ class TorrentDetailViewModel(
         val picking = _uiState.value.requeue as? RequeueState.Picking
         _uiState.value = _uiState.value.copy(requeue = null)
         if (picking != null) {
-            viewModelScope.launch { service.deleteTorrent(picking.newTorrent.id) }
+            viewModelScope.launch {
+                if (service.deleteTorrent(picking.newTorrent.id) is DebridResult.Ok) {
+                    listsInvalidator.invalidate(ListKind.TORRENTS)
+                }
+            }
         }
     }
 }
