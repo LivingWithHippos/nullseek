@@ -43,6 +43,7 @@ import com.github.livingwithhippos.nullseek.core.R
 import com.github.livingwithhippos.nullseek.data.repository.DEFAULT_PAGING_LOAD_SIZE
 import com.github.livingwithhippos.nullseek.data.repository.DownloadZipMode
 import com.github.livingwithhippos.nullseek.data.repository.SeedingOption
+import com.github.livingwithhippos.nullseek.data.repository.TextScale
 import com.github.livingwithhippos.nullseek.data.repository.ThemeColor
 import com.github.livingwithhippos.nullseek.data.repository.ThemeMode
 import com.github.livingwithhippos.nullseek.ui.theme.Button
@@ -92,6 +93,10 @@ fun SettingsScreen(
     val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
     val themeColor by viewModel.themeColor.collectAsStateWithLifecycle()
     val useStandardFont by viewModel.useStandardFont.collectAsStateWithLifecycle()
+    val textScale by viewModel.textScale.collectAsStateWithLifecycle()
+    val boldText by viewModel.boldText.collectAsStateWithLifecycle()
+    val highContrast by viewModel.highContrast.collectAsStateWithLifecycle()
+    val reduceMotion by viewModel.reduceMotion.collectAsStateWithLifecycle()
     val externalDisclaimerAccepted by viewModel.externalDisclaimerAccepted.collectAsStateWithLifecycle()
     val isBackupBusy by viewModel.isBackupBusy.collectAsStateWithLifecycle()
 
@@ -188,6 +193,14 @@ fun SettingsScreen(
             onThemeColorSelected = { viewModel.setThemeColor(it) },
             useStandardFont = useStandardFont,
             onUseStandardFontChanged = { viewModel.setUseStandardFont(it) },
+            textScale = textScale,
+            onTextScaleSelected = { viewModel.setTextScale(it) },
+            boldText = boldText,
+            onBoldTextChanged = { viewModel.setBoldText(it) },
+            highContrast = highContrast,
+            onHighContrastChanged = { viewModel.setHighContrast(it) },
+            reduceMotion = reduceMotion,
+            onReduceMotionChanged = { viewModel.setReduceMotion(it) },
             externalDisclaimerAccepted = externalDisclaimerAccepted,
             onAcceptExternalDisclaimer = { viewModel.acceptExternalDisclaimer() },
             isBackupBusy = isBackupBusy,
@@ -241,6 +254,14 @@ fun SettingsScreen(
     onThemeColorSelected: (ThemeColor) -> Unit = {},
     useStandardFont: Boolean = false,
     onUseStandardFontChanged: (Boolean) -> Unit = {},
+    textScale: TextScale = TextScale.DEFAULT,
+    onTextScaleSelected: (TextScale) -> Unit = {},
+    boldText: Boolean = false,
+    onBoldTextChanged: (Boolean) -> Unit = {},
+    highContrast: Boolean = false,
+    onHighContrastChanged: (Boolean) -> Unit = {},
+    reduceMotion: Boolean = false,
+    onReduceMotionChanged: (Boolean) -> Unit = {},
     showDonations: Boolean = BuildConfig.DONATE_KOFI_URL.isNotEmpty(),
     externalDisclaimerAccepted: Boolean = false,
     onAcceptExternalDisclaimer: () -> Unit = {},
@@ -343,11 +364,24 @@ fun SettingsScreen(
                     onThemeModeSelected = onThemeModeSelected,
                     themeColor = themeColor,
                     onThemeColorSelected = onThemeColorSelected,
-                    useStandardFont = useStandardFont,
-                    onUseStandardFontChanged = onUseStandardFontChanged,
                 )
 
                 LanguageSettingsCard()
+            }
+
+            SettingsSection(R.string.settings_section_accessibility) {
+                AccessibilitySettingsCard(
+                    textScale = textScale,
+                    onTextScaleSelected = onTextScaleSelected,
+                    useStandardFont = useStandardFont,
+                    onUseStandardFontChanged = onUseStandardFontChanged,
+                    boldText = boldText,
+                    onBoldTextChanged = onBoldTextChanged,
+                    highContrast = highContrast,
+                    onHighContrastChanged = onHighContrastChanged,
+                    reduceMotion = reduceMotion,
+                    onReduceMotionChanged = onReduceMotionChanged,
+                )
             }
 
             SettingsSection(R.string.settings_downloads_section) {

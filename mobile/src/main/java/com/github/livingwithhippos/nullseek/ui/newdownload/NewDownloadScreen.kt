@@ -70,6 +70,8 @@ import com.github.livingwithhippos.nullseek.utils.getClipboardText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
+import com.github.livingwithhippos.nullseek.ui.theme.reducedExit
+import com.github.livingwithhippos.nullseek.ui.theme.reducedEnter
 
 
 @Composable
@@ -345,7 +347,7 @@ fun NewDownloadScreen(
                     )
                 }
 
-                AnimatedVisibility(visible = advancedExpanded) {
+                AnimatedVisibility(visible = advancedExpanded, enter = reducedEnter(), exit = reducedExit()) {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()

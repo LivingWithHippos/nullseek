@@ -7,6 +7,7 @@ import com.github.livingwithhippos.nullseek.core.data.NetProvider
 import com.github.livingwithhippos.nullseek.core.data.database.model.NullProvider
 import com.github.livingwithhippos.nullseek.core.data.repository.NullProviderRepository
 import com.github.livingwithhippos.nullseek.data.repository.PreferencesRepository
+import com.github.livingwithhippos.nullseek.data.repository.TextScale
 import com.github.livingwithhippos.nullseek.data.repository.ThemeColor
 import com.github.livingwithhippos.nullseek.data.repository.ThemeMode
 import com.github.livingwithhippos.nullseek.core.domain.DebridCapabilities
@@ -70,6 +71,34 @@ class NullRootViewModel(
 
     val useStandardFont: StateFlow<Boolean> =
         preferencesRepository.useStandardFont.stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = false,
+        )
+
+    val textScale: StateFlow<TextScale> =
+        preferencesRepository.textScale.stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = TextScale.DEFAULT,
+        )
+
+    val boldText: StateFlow<Boolean> =
+        preferencesRepository.boldText.stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = false,
+        )
+
+    val highContrast: StateFlow<Boolean> =
+        preferencesRepository.highContrast.stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = false,
+        )
+
+    val reduceMotion: StateFlow<Boolean> =
+        preferencesRepository.reduceMotion.stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
             initialValue = false,

@@ -118,6 +118,8 @@ import com.github.livingwithhippos.nullseek.core.domain.TorrentFullInfo
 import java.util.Locale
 import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
+import com.github.livingwithhippos.nullseek.ui.theme.reducedExit
+import com.github.livingwithhippos.nullseek.ui.theme.reducedEnter
 
 @Composable
 fun TorrentDetailScreen(
@@ -1078,7 +1080,7 @@ private fun TorrentFullInfoCard(
                 }
             }
 
-            AnimatedVisibility(visible = isExpanded) {
+            AnimatedVisibility(visible = isExpanded, enter = reducedEnter(), exit = reducedExit()) {
                 Column(
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {

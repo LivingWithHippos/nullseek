@@ -37,6 +37,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.github.livingwithhippos.nullseek.core.R
 import com.github.livingwithhippos.nullseek.ui.theme.NullSeekTheme
+import com.github.livingwithhippos.nullseek.ui.theme.reducedExit
+import com.github.livingwithhippos.nullseek.ui.theme.reducedEnter
 
 @Composable
 fun BoxScope.ExtendableFabMenu(
@@ -70,8 +72,8 @@ fun BoxScope.ExtendableFabMenu(
     ) {
         AnimatedVisibility(
             visible = expanded,
-            enter = fadeIn() + expandVertically(expandFrom = Alignment.Bottom),
-            exit = fadeOut() + shrinkVertically(shrinkTowards = Alignment.Bottom),
+            enter = reducedEnter(fadeIn() + expandVertically(expandFrom = Alignment.Bottom)),
+            exit = reducedExit(fadeOut() + shrinkVertically(shrinkTowards = Alignment.Bottom)),
         ) {
             Column(
                 horizontalAlignment = Alignment.End,

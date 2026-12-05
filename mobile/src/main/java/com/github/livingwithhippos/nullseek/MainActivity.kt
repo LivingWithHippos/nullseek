@@ -59,6 +59,10 @@ class MainActivity : AppCompatActivity() {
             val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
             val themeColor by viewModel.themeColor.collectAsStateWithLifecycle()
             val useStandardFont by viewModel.useStandardFont.collectAsStateWithLifecycle()
+            val textScale by viewModel.textScale.collectAsStateWithLifecycle()
+            val boldText by viewModel.boldText.collectAsStateWithLifecycle()
+            val highContrast by viewModel.highContrast.collectAsStateWithLifecycle()
+            val reduceMotion by viewModel.reduceMotion.collectAsStateWithLifecycle()
             val darkTheme = shouldUseDarkTheme(themeMode)
 
             LaunchedEffect(uiState.user) {
@@ -90,6 +94,10 @@ class MainActivity : AppCompatActivity() {
                 themeColor = themeColor,
                 pureBlack = themeMode == ThemeMode.AMOLED,
                 standardFont = useStandardFont,
+                textScale = textScale,
+                boldText = boldText,
+                highContrast = highContrast,
+                reduceMotion = reduceMotion,
             ) {
                 Surface(modifier = Modifier.fillMaxSize()) {
                     Box(Modifier.safeDrawingPadding()) {
