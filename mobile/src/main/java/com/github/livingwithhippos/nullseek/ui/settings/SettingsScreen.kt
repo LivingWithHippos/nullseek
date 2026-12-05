@@ -1,11 +1,9 @@
 package com.github.livingwithhippos.nullseek.ui.settings
 
 import android.annotation.SuppressLint
-import android.app.Activity
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
-import android.content.ContextWrapper
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -39,8 +37,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.github.livingwithhippos.nullseek.BuildConfig
-import com.github.livingwithhippos.nullseek.billing.BillingManager
-import com.github.livingwithhippos.nullseek.billing.EntitlementState
 import com.github.livingwithhippos.nullseek.core.R
 import com.github.livingwithhippos.nullseek.data.repository.DEFAULT_PAGING_LOAD_SIZE
 import com.github.livingwithhippos.nullseek.data.repository.DownloadZipMode
@@ -61,7 +57,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.koin.androidx.compose.koinViewModel
-import org.koin.compose.koinInject
 
 private fun defaultBackupFileName(): String {
     val formatter = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US)
@@ -78,7 +73,6 @@ fun SettingsScreen(
     onNavigateToProviders: () -> Unit = {},
     onProvidersChanged: () -> Unit = {},
     viewModel: SettingsViewModel = koinViewModel(),
-    billingManager: BillingManager = koinInject(),
 ) {
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
@@ -98,7 +92,6 @@ fun SettingsScreen(
     val useStandardFont by viewModel.useStandardFont.collectAsStateWithLifecycle()
     val externalDisclaimerAccepted by viewModel.externalDisclaimerAccepted.collectAsStateWithLifecycle()
     val isBackupBusy by viewModel.isBackupBusy.collectAsStateWithLifecycle()
-    val entitlementState by billingManager.entitlementState.collectAsStateWithLifecycle()
 
     var pendingBackupJson by remember { mutableStateOf<String?>(null) }
 
@@ -202,15 +195,6 @@ fun SettingsScreen(
             },
             onNavigateToExternalServices = onNavigateToExternalServices,
             onNavigateToProviders = onNavigateToProviders,
-            entitlementState = entitlementState,
-            onSubscribeClick = {
-                context.findActivity()?.let { activity ->
-                    billingManager.launchSubscriptionFlow(activity)
-                }
-            },
-            onRestorePurchasesClick = {
-                billingManager.refreshPurchases()
-            },
             onPinDownloadsWidgetClick = {
                 if (!requestPinWidget(context, TorboxDownloadsWidgetReceiver::class.java)) {
                     coroutineScope.launch {
@@ -263,13 +247,6 @@ fun SettingsScreen(
     onRestoreBackup: () -> Unit = {},
     onNavigateToExternalServices: () -> Unit = {},
     onNavigateToProviders: () -> Unit = {},
-    entitlementState: EntitlementState =
-        EntitlementState(
-            isFossBuild = BuildConfig.IS_FOSS,
-            isPremiumUnlocked = BuildConfig.IS_FOSS,
-        ),
-    onSubscribeClick: () -> Unit = {},
-    onRestorePurchasesClick: () -> Unit = {},
     onPinDownloadsWidgetClick: () -> Unit = {},
     onPinQuickActionsWidgetClick: () -> Unit = {},
 ) {
@@ -359,10 +336,7 @@ fun SettingsScreen(
 
             LanguageSettingsCard()
 
-            WidgetsPremiumSettingsCard(
-                entitlementState = entitlementState,
-                onSubscribeClick = onSubscribeClick,
-                onRestorePurchasesClick = onRestorePurchasesClick,
+            WidgetsSettingsCard(
                 onPinDownloadsWidgetClick = onPinDownloadsWidgetClick,
                 onPinQuickActionsWidgetClick = onPinQuickActionsWidgetClick,
             )
@@ -443,13 +417,6 @@ private fun requestPinWidget(
     val provider = ComponentName(context, receiverClass)
     return appWidgetManager.requestPinAppWidget(provider, null, null)
 }
-
-private tailrec fun Context.findActivity(): Activity? =
-    when (this) {
-        is Activity -> this
-        is ContextWrapper -> baseContext.findActivity()
-        else -> null
-    }
 
 @Preview
 @Composable

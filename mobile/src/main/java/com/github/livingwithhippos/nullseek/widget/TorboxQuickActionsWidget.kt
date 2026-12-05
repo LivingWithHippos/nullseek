@@ -31,28 +31,16 @@ import androidx.glance.layout.width
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
-import com.github.livingwithhippos.nullseek.billing.EntitlementCache
 import com.github.livingwithhippos.nullseek.core.R
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.inject
 
-class TorboxQuickActionsWidget :
-    GlanceAppWidget(),
-    KoinComponent {
-    private val entitlementCache: EntitlementCache by inject()
-
+class TorboxQuickActionsWidget : GlanceAppWidget() {
     override suspend fun provideGlance(
         context: Context,
         id: GlanceId,
     ) {
-        val isUnlocked = entitlementCache.isUnlocked()
-
         provideContent {
             GlanceTheme {
-                QuickActionsWidgetContent(
-                    context = context,
-                    isUnlocked = isUnlocked,
-                )
+                QuickActionsWidgetContent(context = context)
             }
         }
     }
@@ -63,10 +51,7 @@ class TorboxQuickActionsWidgetReceiver : GlanceAppWidgetReceiver() {
 }
 
 @Composable
-private fun QuickActionsWidgetContent(
-    context: Context,
-    isUnlocked: Boolean,
-) {
+private fun QuickActionsWidgetContent(context: Context) {
     Box(
         modifier =
             GlanceModifier
@@ -76,89 +61,33 @@ private fun QuickActionsWidgetContent(
                 .padding(10.dp),
         contentAlignment = Alignment.Center,
     ) {
-        if (!isUnlocked) {
-            Row(
-                modifier =
-                    GlanceModifier
-                        .fillMaxWidth()
-                        .clickable(
-                            actionStartActivity(
-                                createWidgetLaunchIntent(context, WIDGET_DEST_SETTINGS),
-                            ),
-                        ).padding(horizontal = 8.dp, vertical = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(modifier = GlanceModifier.defaultWeight()) {
-                    Text(
-                        text = context.getString(R.string.widget_locked_title),
-                        style =
-                            TextStyle(
-                                color = GlanceTheme.colors.onSurface,
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.Bold,
-                            ),
-                        maxLines = 1,
-                    )
-                    Text(
-                        text = context.getString(R.string.widget_locked_message),
-                        style =
-                            TextStyle(
-                                color = GlanceTheme.colors.onSurfaceVariant,
-                                fontSize = 11.sp,
-                            ),
-                        maxLines = 1,
-                    )
-                }
-                Spacer(modifier = GlanceModifier.width(8.dp))
-                Box(
-                    modifier =
-                        GlanceModifier
-                            .cornerRadius(16.dp)
-                            .background(GlanceTheme.colors.primary)
-                            .padding(horizontal = 12.dp, vertical = 6.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        text = context.getString(R.string.widgets_subscribe_button),
-                        style =
-                            TextStyle(
-                                color = GlanceTheme.colors.onPrimary,
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold,
-                            ),
-                        maxLines = 1,
-                    )
-                }
-            }
-        } else {
-            Row(
-                modifier = GlanceModifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                QuickActionPill(
-                    context = context,
-                    iconRes = R.drawable.ic_add,
-                    label = context.getString(R.string.widget_action_add),
-                    destination = WIDGET_DEST_NEW_DOWNLOAD,
-                    modifier = GlanceModifier.defaultWeight(),
-                )
-                Spacer(modifier = GlanceModifier.width(8.dp))
-                QuickActionPill(
-                    context = context,
-                    iconRes = R.drawable.ic_search,
-                    label = context.getString(R.string.widget_action_search),
-                    destination = WIDGET_DEST_SEARCH,
-                    modifier = GlanceModifier.defaultWeight(),
-                )
-                Spacer(modifier = GlanceModifier.width(8.dp))
-                QuickActionPill(
-                    context = context,
-                    iconRes = R.drawable.ic_list_bullet,
-                    label = context.getString(R.string.widget_action_lists),
-                    destination = WIDGET_DEST_LISTS,
-                    modifier = GlanceModifier.defaultWeight(),
-                )
-            }
+        Row(
+            modifier = GlanceModifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            QuickActionPill(
+                context = context,
+                iconRes = R.drawable.ic_add,
+                label = context.getString(R.string.widget_action_add),
+                destination = WIDGET_DEST_NEW_DOWNLOAD,
+                modifier = GlanceModifier.defaultWeight(),
+            )
+            Spacer(modifier = GlanceModifier.width(8.dp))
+            QuickActionPill(
+                context = context,
+                iconRes = R.drawable.ic_search,
+                label = context.getString(R.string.widget_action_search),
+                destination = WIDGET_DEST_SEARCH,
+                modifier = GlanceModifier.defaultWeight(),
+            )
+            Spacer(modifier = GlanceModifier.width(8.dp))
+            QuickActionPill(
+                context = context,
+                iconRes = R.drawable.ic_list_bullet,
+                label = context.getString(R.string.widget_action_lists),
+                destination = WIDGET_DEST_LISTS,
+                modifier = GlanceModifier.defaultWeight(),
+            )
         }
     }
 }

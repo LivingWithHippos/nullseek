@@ -46,7 +46,6 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.github.livingwithhippos.nullseek.BuildConfig
-import com.github.livingwithhippos.nullseek.billing.EntitlementState
 import com.github.livingwithhippos.nullseek.core.R
 import com.github.livingwithhippos.nullseek.core.utils.AppLanguage
 import com.github.livingwithhippos.nullseek.core.utils.PRIVACY_POLICY_URL
@@ -600,21 +599,11 @@ internal fun DonationSettingsCard() {
 }
 
 @Composable
-internal fun WidgetsPremiumSettingsCard(
-    entitlementState: EntitlementState,
-    onSubscribeClick: () -> Unit,
-    onRestorePurchasesClick: () -> Unit,
+internal fun WidgetsSettingsCard(
     onPinDownloadsWidgetClick: () -> Unit,
     onPinQuickActionsWidgetClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val summaryText =
-        when {
-            entitlementState.isFossBuild -> stringResource(id = R.string.widgets_foss_summary)
-            entitlementState.isPremiumUnlocked -> stringResource(id = R.string.widgets_playstore_unlocked_summary)
-            else -> stringResource(id = R.string.widgets_playstore_locked_summary)
-        }
-
     OutlinedCard(
         modifier = modifier.fillMaxWidth(),
     ) {
@@ -623,75 +612,30 @@ internal fun WidgetsPremiumSettingsCard(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text(
-                text = stringResource(id = R.string.widgets_premium_title),
+                text = stringResource(id = R.string.widgets_title),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
             )
             Text(
-                text = summaryText,
+                text = stringResource(id = R.string.widgets_summary),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
-            if (entitlementState.errorMessage != null) {
-                Text(
-                    text = entitlementState.errorMessage,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.error,
-                )
-            }
-
             Spacer(modifier = Modifier.height(4.dp))
 
-            if (entitlementState.isPremiumUnlocked) {
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    OutlinedButton(
-                        modifier = Modifier.fillMaxWidth(),
-                        onClick = onPinDownloadsWidgetClick,
-                    ) {
-                        Text(text = stringResource(id = R.string.widgets_pin_downloads))
-                    }
+            OutlinedButton(
+                modifier = Modifier.fillMaxWidth(),
+                onClick = onPinDownloadsWidgetClick,
+            ) {
+                Text(text = stringResource(id = R.string.widgets_pin_downloads))
+            }
 
-                    OutlinedButton(
-                        modifier = Modifier.fillMaxWidth(),
-                        onClick = onPinQuickActionsWidgetClick
-                    ) {
-                        Text(text = stringResource(id = R.string.widgets_pin_quick_actions))
-                    }
-                }
-            } else {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Button(
-                        onClick = onSubscribeClick,
-                        enabled = !entitlementState.isLoading,
-                        modifier = Modifier.weight(1f),
-                    ) {
-                        val buttonText =
-                            if (!entitlementState.formattedPrice.isNullOrBlank()) {
-                                stringResource(
-                                    id = R.string.widgets_subscribe_with_price,
-                                    entitlementState.formattedPrice,
-                                )
-                            } else {
-                                stringResource(id = R.string.widgets_subscribe_button)
-                            }
-                        Text(text = buttonText)
-                    }
-
-                    OutlinedButton(
-                        onClick = onRestorePurchasesClick,
-                        enabled = !entitlementState.isLoading,
-                        modifier = Modifier.weight(1f),
-                    ) {
-                        Text(text = stringResource(id = R.string.widgets_restore_purchases))
-                    }
-                }
+            OutlinedButton(
+                modifier = Modifier.fillMaxWidth(),
+                onClick = onPinQuickActionsWidgetClick,
+            ) {
+                Text(text = stringResource(id = R.string.widgets_pin_quick_actions))
             }
         }
     }
