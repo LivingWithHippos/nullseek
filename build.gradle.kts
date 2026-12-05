@@ -40,19 +40,27 @@ subprojects {
         }
     }
 
+    // Release signing reads environment variables first (CI, mise), then the same keys from local.properties,
+    // so Android Studio can sign and run release builds without being started through mise:
+    //   KEYSTORE=/path/to/release.keystore, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD (foss, GITHUB_* also accepted)
+    //   PLAYSTORE_KEYSTORE, PLAYSTORE_KEYSTORE_PASSWORD, PLAYSTORE_KEY_ALIAS, PLAYSTORE_KEY_PASSWORD (playstore)
     pluginManager.withPlugin("com.android.application") {
+        val localProperties =
+            java.util.Properties().apply {
+                providers
+                    .fileContents(rootProject.layout.projectDirectory.file("local.properties"))
+                    .asText
+                    .orNull
+                    ?.let { load(it.reader()) }
+            }
+
+        fun signingValue(vararg names: String): String? =
+            names.firstNotNullOfOrNull { providers.environmentVariable(it).orNull }
+                ?: names.firstNotNullOfOrNull { localProperties.getProperty(it)?.takeIf(String::isNotBlank) }
+
         val debugKeystore = rootProject.file("debug.jks")
-        val githubKeystore =
-            providers
-                .environmentVariable("GITHUB_KEYSTORE")
-                .orElse(providers.environmentVariable("KEYSTORE"))
-                .orNull
-                ?.let(rootProject::file)
-        val playstoreKeystore =
-            providers
-                .environmentVariable("PLAYSTORE_KEYSTORE")
-                .orNull
-                ?.let(rootProject::file)
+        val githubKeystore = signingValue("GITHUB_KEYSTORE", "KEYSTORE")?.let(rootProject::file)
+        val playstoreKeystore = signingValue("PLAYSTORE_KEYSTORE")?.let(rootProject::file)
 
         configure<com.android.build.api.dsl.ApplicationExtension> {
             signingConfigs {
@@ -67,29 +75,17 @@ subprojects {
                 create("githubRelease") {
                     if (githubKeystore?.exists() == true) {
                         storeFile = githubKeystore
-                        storePassword =
-                            providers
-                                .environmentVariable("GITHUB_KEYSTORE_PASSWORD")
-                                .orElse(providers.environmentVariable("KEYSTORE_PASSWORD"))
-                                .orNull
-                        keyAlias =
-                            providers
-                                .environmentVariable("GITHUB_KEY_ALIAS")
-                                .orElse(providers.environmentVariable("KEY_ALIAS"))
-                                .orNull
-                        keyPassword =
-                            providers
-                                .environmentVariable("GITHUB_KEY_PASSWORD")
-                                .orElse(providers.environmentVariable("KEY_PASSWORD"))
-                                .orNull
+                        storePassword = signingValue("GITHUB_KEYSTORE_PASSWORD", "KEYSTORE_PASSWORD")
+                        keyAlias = signingValue("GITHUB_KEY_ALIAS", "KEY_ALIAS")
+                        keyPassword = signingValue("GITHUB_KEY_PASSWORD", "KEY_PASSWORD")
                     }
                 }
                 create("playstoreRelease") {
                     if (playstoreKeystore?.exists() == true) {
                         storeFile = playstoreKeystore
-                        storePassword = providers.environmentVariable("PLAYSTORE_KEYSTORE_PASSWORD").orNull
-                        keyAlias = providers.environmentVariable("PLAYSTORE_KEY_ALIAS").orNull
-                        keyPassword = providers.environmentVariable("PLAYSTORE_KEY_PASSWORD").orNull
+                        storePassword = signingValue("PLAYSTORE_KEYSTORE_PASSWORD")
+                        keyAlias = signingValue("PLAYSTORE_KEY_ALIAS")
+                        keyPassword = signingValue("PLAYSTORE_KEY_PASSWORD")
                     }
                 }
             }
