@@ -23,6 +23,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -37,6 +38,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.paging.LoadState
 import androidx.paging.PagingData
+import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemKey
 import com.github.livingwithhippos.nullseek.core.R
@@ -56,6 +58,7 @@ import com.github.livingwithhippos.nullseek.ui.utils.NullNavigationType
 import com.github.livingwithhippos.nullseek.core.domain.DebridTorrent
 import com.github.livingwithhippos.nullseek.core.domain.needsFileSelection
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 
 @Composable
 fun TorrentsScreen(
@@ -65,9 +68,16 @@ fun TorrentsScreen(
     torrent: DebridTorrent?,
     flow: Flow<PagingData<DebridTorrent>>,
     loadDetails: (torrent: DebridTorrent) -> Unit,
-    closeDetails: () -> Unit
+    closeDetails: () -> Unit,
+    // deletes the item with this id in the background
+    onDelete: (id: String) -> Unit = {},
+    // emits when the list has to be reloaded, e.g. after a delete
+    refreshRequests: Flow<Unit> = emptyFlow(),
 ) {
     val context = LocalContext.current
+    // collected here so the list can be refreshed while the details are shown
+    val lazyPagingItems = flow.collectAsLazyPagingItems()
+    LaunchedEffect(refreshRequests) { refreshRequests.collect { lazyPagingItems.refresh() } }
     // kept here so the query survives opening/closing the details
     var query by rememberSaveable { mutableStateOf("") }
 
@@ -80,13 +90,17 @@ fun TorrentsScreen(
             navigationType = navigationType,
             item = torrent,
             closeDetails = closeDetails,
+            onDelete = {
+                onDelete(torrent.id)
+                closeDetails()
+            },
             onOpenTorrent = loadDetails,
         )
     } else {
         TorrentsScreen(
             modifier = modifier,
             context = context,
-            flow = flow,
+            lazyPagingItems = lazyPagingItems,
             query = query,
             onQueryChange = { query = it },
             loadDetails = loadDetails
@@ -98,13 +112,12 @@ fun TorrentsScreen(
 private fun TorrentsScreen(
     modifier: Modifier = Modifier,
     context: Context = LocalContext.current,
-    flow: Flow<PagingData<DebridTorrent>>,
+    lazyPagingItems: LazyPagingItems<DebridTorrent>,
     query: String,
     onQueryChange: (String) -> Unit,
     loadDetails: (torrent: DebridTorrent) -> Unit
 ) {
     val listState: LazyListState = rememberLazyListState()
-    val lazyPagingItems = flow.collectAsLazyPagingItems()
     val find = rememberFindInListState(lazyPagingItems, query, listState) { it.name }
 
     Column(

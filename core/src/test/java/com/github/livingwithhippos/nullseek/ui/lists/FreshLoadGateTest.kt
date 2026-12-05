@@ -38,4 +38,33 @@ class FreshLoadGateTest {
             }
         assertEquals(listOf(true, false, true, false), results)
     }
+
+    @Test
+    fun `a requested fresh load ignores the interval`() {
+        gate.tryFreshLoad()
+        clock = 1_000L
+        gate.requestFresh()
+        assertTrue(gate.tryFreshLoad())
+    }
+
+    @Test
+    fun `a requested fresh load is used only once`() {
+        gate.tryFreshLoad()
+        clock = 1_000L
+        gate.requestFresh()
+        gate.tryFreshLoad()
+        clock = 2_000L
+        assertFalse(gate.tryFreshLoad())
+    }
+
+    @Test
+    fun `a requested fresh load restarts the interval`() {
+        gate.tryFreshLoad()
+        clock = 5_000L
+        gate.requestFresh()
+        gate.tryFreshLoad()
+        // 10s after the first load, but only 5s after the forced one
+        clock = 10_000L
+        assertFalse(gate.tryFreshLoad())
+    }
 }

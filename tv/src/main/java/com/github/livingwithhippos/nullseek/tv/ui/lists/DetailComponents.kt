@@ -877,7 +877,7 @@ fun AllMediaLinksAction(
     mediaCount: Int,
     progress: Pair<Int, Int>?,
     hasUnlocked: Boolean,
-    enabled: Boolean,
+    enabled: Boolean = true,
     onClick: () -> Unit,
 ) {
     TvActionButton(

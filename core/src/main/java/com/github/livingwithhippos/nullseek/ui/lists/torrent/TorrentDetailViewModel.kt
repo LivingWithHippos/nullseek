@@ -83,7 +83,6 @@ sealed interface TorrentDetailEvent {
         val uri: Uri?,
     ) : TorrentDetailEvent
 
-    data object Deleted : TorrentDetailEvent
 
     /** a new torrent replaced this one in the details pane */
     data class OpenTorrent(
@@ -115,7 +114,6 @@ data class TorrentDetailUiState(
     val unlockProgress: Pair<Int, Int>? = null,
     val isRefreshing: Boolean = false,
     val isDownloading: Boolean = false,
-    val isDeleting: Boolean = false,
     val downloadLinkResult: DownloadLinkResult? = null,
     val isExporting: Boolean = false,
     val isLoadingFullInfo: Boolean = false,
@@ -832,21 +830,6 @@ class TorrentDetailViewModel(
         _uiState.value = _uiState.value.copy(requeue = null)
         if (picking != null) {
             viewModelScope.launch { service.deleteTorrent(picking.newTorrent.id) }
-        }
-    }
-
-    fun deleteTorrent() {
-        val torrent = _uiState.value.torrent ?: return
-        viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(isDeleting = true, showDeleteConfirmDialog = false)
-            val response = service.deleteTorrent(torrent.id)
-            if (response is DebridResult.Ok) {
-                _events.emit(TorrentDetailEvent.ShowMessage("Torrent deleted"))
-                _events.emit(TorrentDetailEvent.Deleted)
-            } else {
-                _uiState.value = _uiState.value.copy(isDeleting = false)
-                _events.emit(TorrentDetailEvent.ShowMessage("Failed to delete torrent"))
-            }
         }
     }
 }

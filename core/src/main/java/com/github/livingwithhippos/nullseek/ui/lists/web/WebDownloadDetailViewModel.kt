@@ -71,7 +71,6 @@ sealed interface WebDownloadDetailEvent {
         val uri: Uri?,
     ) : WebDownloadDetailEvent
 
-    data object Deleted : WebDownloadDetailEvent
 }
 
 data class WebDownloadDetailUiState(
@@ -79,7 +78,6 @@ data class WebDownloadDetailUiState(
     val accountId: Long? = null,
     val isRefreshing: Boolean = false,
     val isDownloading: Boolean = false,
-    val isDeleting: Boolean = false,
     val downloadLinkResult: DownloadLinkResult? = null,
     val showDeleteConfirmDialog: Boolean = false,
     val pendingDownload: PendingDownload? = null,
@@ -455,20 +453,5 @@ class WebDownloadDetailViewModel(
 
     fun showDeleteConfirmDialog(show: Boolean) {
         _uiState.value = _uiState.value.copy(showDeleteConfirmDialog = show)
-    }
-
-    fun deleteWebDownload() {
-        val item = _uiState.value.webDownload ?: return
-        viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(isDeleting = true, showDeleteConfirmDialog = false)
-            val response = service.deleteWeb(item.id)
-            if (response is DebridResult.Ok) {
-                _events.emit(WebDownloadDetailEvent.ShowMessage("Web download deleted"))
-                _events.emit(WebDownloadDetailEvent.Deleted)
-            } else {
-                _uiState.value = _uiState.value.copy(isDeleting = false)
-                _events.emit(WebDownloadDetailEvent.ShowMessage("Failed to delete web download"))
-            }
-        }
     }
 }
