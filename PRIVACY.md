@@ -19,7 +19,6 @@ NullSeek saves the following **only on your device**, in the app's private stora
 - the app settings, such as theme, language, download and other preferences;
 - media players (Kodi, VLC), indexers and other addons you configure, including the addresses, usernames and passwords you enter for them;
 - your favourite titles and recent searches;
-- in the Google Play version, whether the widget subscription is active, so the widgets work offline.
 
 The developer has no access to this data. Uninstalling the app or clearing its data deletes it.
 
@@ -38,18 +37,6 @@ To work, NullSeek connects directly from your device to:
 It also connects, only when you set them up, to them.
 
 These services receive the requests needed to do what you ask, plus technical data any internet connection involves, such as your IP address. They are run by third parties with their own privacy policies, for example [TorBox](https://torbox.app) and [IMDb](https://www.imdb.com/privacy). NullSeek has no control over them. NullSeek does not host or provide any of the content you search for, stream or download.
-
-## Purchases (Google Play version)
-
-The Google Play version offers an optional subscription that unlocks the home screen widgets.
-
-- Payments are processed entirely by **Google Play**. The developer never receives your payment details.
-- The app asks Google Play whether your subscription is active and remembers the answer on your device. No purchase information is sent to the developer or anyone else.
-- You can manage or cancel the subscription at any time in the Google Play Store, under *Payments & subscriptions*.
-
-Google's handling of your data is described in the [Google Privacy Policy](https://policies.google.com/privacy).
-
-The open-source version from GitHub has no purchases: all widgets are unlocked.
 
 ## Permissions
 

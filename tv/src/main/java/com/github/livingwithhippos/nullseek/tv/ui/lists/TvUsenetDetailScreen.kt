@@ -32,7 +32,8 @@ fun TvUsenetDetailScreen(
     isFullScreen: Boolean,
     onToggleFullScreen: () -> Unit,
     modifier: Modifier = Modifier,
-    onDeleted: () -> Unit = onClose,
+    // the parent deletes the item in the background and closes these details
+    onDelete: () -> Unit,
     viewModel: UsenetDetailViewModel = koinViewModel(),
 ) {
     BackHandler(onBack = onClose)
@@ -53,7 +54,6 @@ fun TvUsenetDetailScreen(
         viewModel.events.collect { event ->
             when (event) {
                 is UsenetDetailEvent.ShowMessage -> messenger.show(event.message)
-                UsenetDetailEvent.Deleted -> onDeleted()
                 is UsenetDetailEvent.PlaylistSaved -> messenger.show(event.message)
             }
         }
@@ -88,8 +88,8 @@ fun TvUsenetDetailScreen(
         onPlayMedia = viewModel::playOnMedia,
         files = current.files.map { it.toDetailFile() },
         filterFilesFullPath = filterFilesFullPath,
-        onDownloadFile = if (current.cached && !uiState.isDeleting) { file -> viewModel.startDownload(file.id, file.name) } else null,
-        onDownloadDirect = if (current.cached && !uiState.isDeleting) { file -> viewModel.downloadDirect(file.id, file.name) } else null,
+        onDownloadFile = if (current.cached) { file -> viewModel.startDownload(file.id, file.name) } else null,
+        onDownloadDirect = if (current.cached) { file -> viewModel.downloadDirect(file.id, file.name) } else null,
         isDownloading = uiState.isDownloading,
         actions = {
             val isZip = wholeDownloadIsZipped(downloadZipMode, current.files, { it.name }, { it.mimetype })
@@ -97,7 +97,7 @@ fun TvUsenetDetailScreen(
                 text = stringResource(if (isZip) R.string.action_generate_zip else R.string.action_download),
                 icon = R.drawable.ic_download,
                 primary = true,
-                enabled = current.cached && !uiState.isDeleting,
+                enabled = current.cached,
                 loading = uiState.isDownloading,
                 onClick = { viewModel.startDownload() },
             )
@@ -108,7 +108,6 @@ fun TvUsenetDetailScreen(
                     mediaCount = mediaCount,
                     progress = uiState.unlockProgress,
                     hasUnlocked = uiState.unlockedFiles.isNotEmpty(),
-                    enabled = !uiState.isDeleting,
                     onClick = viewModel::unlockAllMedia,
                 )
             }
@@ -118,14 +117,12 @@ fun TvUsenetDetailScreen(
                     text = stringResource(R.string.action_refresh),
                     icon = R.drawable.ic_refresh,
                     loading = uiState.isRefreshing,
-                    enabled = !uiState.isDeleting,
                     onClick = viewModel::refreshUsenet,
                 )
             }
             TvActionButton(
                 text = stringResource(R.string.action_delete),
                 icon = R.drawable.ic_delete,
-                loading = uiState.isDeleting,
                 onClick = { viewModel.showDeleteConfirmDialog(true) },
             )
         },
@@ -166,7 +163,7 @@ fun TvUsenetDetailScreen(
             confirmText = stringResource(R.string.delete),
             onConfirm = {
                 viewModel.showDeleteConfirmDialog(false)
-                viewModel.deleteUsenet()
+                onDelete()
             },
             onDismiss = { viewModel.showDeleteConfirmDialog(false) },
             dismissText = stringResource(R.string.cancel),

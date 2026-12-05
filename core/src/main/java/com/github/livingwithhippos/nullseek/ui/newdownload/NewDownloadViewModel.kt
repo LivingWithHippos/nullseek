@@ -12,6 +12,9 @@ import com.github.livingwithhippos.nullseek.core.domain.ItemKind
 import com.github.livingwithhippos.nullseek.core.domain.awaitConversion
 import com.github.livingwithhippos.nullseek.core.domain.describe
 import com.github.livingwithhippos.nullseek.data.repository.DownloadCreator
+import com.github.livingwithhippos.nullseek.ui.lists.ListKind
+import com.github.livingwithhippos.nullseek.ui.lists.ListsInvalidator
+import com.github.livingwithhippos.nullseek.ui.lists.toListKind
 import com.github.livingwithhippos.nullseek.data.repository.PreferencesRepository
 import com.github.livingwithhippos.nullseek.data.repository.SeedingOption
 import kotlinx.coroutines.CompletableDeferred
@@ -69,6 +72,7 @@ class NewDownloadViewModel(
     private val debridProvider: DebridServiceProvider,
     private val downloadCreator: DownloadCreator,
     preferencesRepository: PreferencesRepository,
+    private val listsInvalidator: ListsInvalidator,
 ) : ViewModel() {
     /** The seeding choice preselected in the form. */
     val defaultSeedingOption: StateFlow<SeedingOption> =
@@ -125,6 +129,8 @@ class NewDownloadViewModel(
             var failCount = 0
             val errorMessages = mutableListOf<String>()
             val addedTorrents = mutableListOf<AddedItem>()
+            // lists to reload bypassing the cache once these are added
+            val changedLists = mutableSetOf<ListKind>()
             var done = 0
 
             fun record(
@@ -134,6 +140,7 @@ class NewDownloadViewModel(
                 when (result) {
                     is DebridResult.Ok -> {
                         successCount++
+                        changedLists.add(result.value.kind.toListKind())
                         if (result.value.kind == ItemKind.TORRENT) addedTorrents.add(result.value)
                     }
 
@@ -180,6 +187,8 @@ class NewDownloadViewModel(
                     }
                 record(result, "File ($name)")
             }
+
+            listsInvalidator.invalidate(*changedLists.toTypedArray())
 
             var awaiting = 0
             if (capabilities.fileSelectionAfterAdd && addedTorrents.isNotEmpty()) {
@@ -236,6 +245,8 @@ class NewDownloadViewModel(
                 errorMessages.addAll(summary.errors)
             }
 
+            // picking files or deleting torrents changed the list again
+            listsInvalidator.invalidate(*changedLists.toTypedArray())
             _uploadState.value = UploadState.Finished(successCount, failCount, errorMessages, awaiting)
         }
     }

@@ -7,10 +7,16 @@ plugins {
 
 android {
     namespace = "com.github.livingwithhippos.nullseek"
-    compileSdk =
-        libs.versions.compileSdk
+
+    compileSdk {
+        version = release(libs.versions.compileSdk
             .get()
-            .toInt()
+            .toInt()) {
+            minorApiLevel = libs.versions.compileSdkMinor
+                .get()
+                .toInt()
+        }
+    }
 
     defaultConfig {
         applicationId = "com.github.livingwithhippos.nullseek"
@@ -40,14 +46,12 @@ android {
             // donation links only ship in the FOSS build
             buildConfigField("String", "DONATE_KOFI_URL", "\"https://ko-fi.com/E1E412NFX7\"")
             buildConfigField("String", "DONATE_GITHUB_URL", "\"https://github.com/LivingWithHippos/nullseek#donate-coffee\"")
-            buildConfigField("String", "SUBSCRIPTION_PRODUCT_ID", "\"\"")
         }
         create("playstore") {
             dimension = "distribution"
             buildConfigField("boolean", "IS_FOSS", "false")
             buildConfigField("String", "DONATE_KOFI_URL", "\"\"")
             buildConfigField("String", "DONATE_GITHUB_URL", "\"\"")
-            buildConfigField("String", "SUBSCRIPTION_PRODUCT_ID", "\"nullseek_premium_widgets\"")
         }
     }
 
@@ -106,7 +110,6 @@ dependencies {
     implementation(libs.androidx.glance.appwidget)
     implementation(libs.androidx.glance.material3)
     implementation(libs.androidx.work.runtime.ktx)
-    playstoreImplementation(libs.play.billing.ktx)
 
     implementation(libs.androidx.paging)
     implementation(libs.androidx.paging.compose)
@@ -123,6 +126,8 @@ dependencies {
     implementation(libs.kotlinx.datetime)
 
     implementation(libs.square.logcat)
+
+    implementation(platform(libs.okhttp.bom))
     implementation(libs.okhttp)
 
     implementation(libs.compose.navigation)

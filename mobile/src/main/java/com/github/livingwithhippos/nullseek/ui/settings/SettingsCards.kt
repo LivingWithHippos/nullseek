@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.DropdownMenuItem
@@ -41,12 +42,12 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.github.livingwithhippos.nullseek.BuildConfig
-import com.github.livingwithhippos.nullseek.billing.EntitlementState
 import com.github.livingwithhippos.nullseek.core.R
 import com.github.livingwithhippos.nullseek.core.utils.AppLanguage
 import com.github.livingwithhippos.nullseek.core.utils.PRIVACY_POLICY_URL
@@ -54,6 +55,7 @@ import com.github.livingwithhippos.nullseek.core.utils.REPOSITORY_URL
 import com.github.livingwithhippos.nullseek.data.repository.DownloadZipMode
 import com.github.livingwithhippos.nullseek.data.repository.PAGING_LOAD_SIZE_PRESETS
 import com.github.livingwithhippos.nullseek.data.repository.SeedingOption
+import com.github.livingwithhippos.nullseek.data.repository.TextScale
 import com.github.livingwithhippos.nullseek.data.repository.ThemeColor
 import com.github.livingwithhippos.nullseek.data.repository.ThemeMode
 import com.github.livingwithhippos.nullseek.ui.newdownload.labelRes
@@ -63,6 +65,19 @@ import com.github.livingwithhippos.nullseek.ui.theme.OutlinedButton
 import com.github.livingwithhippos.nullseek.ui.theme.TextButton
 import com.github.livingwithhippos.nullseek.ui.theme.shouldUseDarkTheme
 import com.github.livingwithhippos.nullseek.ui.theme.swatchColor
+
+/** Title of a group of related settings. */
+@Composable
+internal fun SettingsSectionHeader(
+    @StringRes title: Int,
+) {
+    Text(
+        text = stringResource(id = title),
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.padding(start = 4.dp, top = 8.dp),
+    )
+}
 
 /** A clickable card that opens another screen. */
 @Composable
@@ -107,15 +122,13 @@ internal fun NavigationSettingCard(
     }
 }
 
-/** Dark mode, theme color and standard font choices. */
+/** Dark mode and theme color choices. */
 @Composable
 internal fun ThemeSettingsCard(
     themeMode: ThemeMode,
     onThemeModeSelected: (ThemeMode) -> Unit,
     themeColor: ThemeColor,
     onThemeColorSelected: (ThemeColor) -> Unit,
-    useStandardFont: Boolean,
-    onUseStandardFontChanged: (Boolean) -> Unit,
 ) {
     OutlinedCard(
         modifier = Modifier.fillMaxWidth(),
@@ -198,34 +211,100 @@ internal fun ThemeSettingsCard(
                 }
             }
 
-            Spacer(modifier = Modifier.height(2.dp))
+        }
+    }
+}
 
-            Row(
+/** Text size, font and readability switches. */
+@Composable
+internal fun AccessibilitySettingsCard(
+    textScale: TextScale,
+    onTextScaleSelected: (TextScale) -> Unit,
+    useStandardFont: Boolean,
+    onUseStandardFontChanged: (Boolean) -> Unit,
+    boldText: Boolean,
+    onBoldTextChanged: (Boolean) -> Unit,
+    highContrast: Boolean,
+    onHighContrastChanged: (Boolean) -> Unit,
+    reduceMotion: Boolean,
+    onReduceMotionChanged: (Boolean) -> Unit,
+) {
+    OutlinedCard(
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(
+                text = stringResource(id = R.string.text_size_title),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+            )
+            Text(
+                text = stringResource(id = R.string.text_size_summary),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+
+            FlowRow(
                 modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    Text(
-                        text = stringResource(id = R.string.theme_standard_font_title),
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                    Text(
-                        text = stringResource(id = R.string.theme_standard_font_summary),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                TextScale.entries.forEach { scale ->
+                    FilterChip(
+                        selected = textScale == scale,
+                        onClick = { onTextScaleSelected(scale) },
+                        label = { Text(text = stringResource(id = scale.labelRes())) },
                     )
                 }
-                Switch(
-                    checked = useStandardFont,
-                    onCheckedChange = onUseStandardFontChanged,
-                )
             }
+
+            Spacer(modifier = Modifier.height(2.dp))
+
+            CardSwitchRow(R.string.theme_standard_font_title, R.string.theme_standard_font_summary, useStandardFont, onUseStandardFontChanged)
+            CardSwitchRow(R.string.bold_text_title, R.string.bold_text_summary, boldText, onBoldTextChanged)
+            CardSwitchRow(R.string.high_contrast_title, R.string.high_contrast_summary, highContrast, onHighContrastChanged)
+            CardSwitchRow(R.string.reduce_motion_title, R.string.reduce_motion_summary, reduceMotion, onReduceMotionChanged)
         }
+    }
+}
+
+/** A labelled switch inside a card that groups several settings. */
+@Composable
+private fun CardSwitchRow(
+    @StringRes title: Int,
+    @StringRes summary: Int,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+) {
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange)
+                .padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Text(
+                text = stringResource(id = title),
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
+            )
+            Text(
+                text = stringResource(id = summary),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        // the whole row toggles, so the switch itself doesn't handle clicks
+        Switch(checked = checked, onCheckedChange = null)
     }
 }
 
@@ -600,21 +679,11 @@ internal fun DonationSettingsCard() {
 }
 
 @Composable
-internal fun WidgetsPremiumSettingsCard(
-    entitlementState: EntitlementState,
-    onSubscribeClick: () -> Unit,
-    onRestorePurchasesClick: () -> Unit,
+internal fun WidgetsSettingsCard(
     onPinDownloadsWidgetClick: () -> Unit,
     onPinQuickActionsWidgetClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val summaryText =
-        when {
-            entitlementState.isFossBuild -> stringResource(id = R.string.widgets_foss_summary)
-            entitlementState.isPremiumUnlocked -> stringResource(id = R.string.widgets_playstore_unlocked_summary)
-            else -> stringResource(id = R.string.widgets_playstore_locked_summary)
-        }
-
     OutlinedCard(
         modifier = modifier.fillMaxWidth(),
     ) {
@@ -623,75 +692,30 @@ internal fun WidgetsPremiumSettingsCard(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text(
-                text = stringResource(id = R.string.widgets_premium_title),
+                text = stringResource(id = R.string.widgets_title),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
             )
             Text(
-                text = summaryText,
+                text = stringResource(id = R.string.widgets_summary),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
-            if (entitlementState.errorMessage != null) {
-                Text(
-                    text = entitlementState.errorMessage,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.error,
-                )
-            }
-
             Spacer(modifier = Modifier.height(4.dp))
 
-            if (entitlementState.isPremiumUnlocked) {
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    OutlinedButton(
-                        modifier = Modifier.fillMaxWidth(),
-                        onClick = onPinDownloadsWidgetClick,
-                    ) {
-                        Text(text = stringResource(id = R.string.widgets_pin_downloads))
-                    }
+            OutlinedButton(
+                modifier = Modifier.fillMaxWidth(),
+                onClick = onPinDownloadsWidgetClick,
+            ) {
+                Text(text = stringResource(id = R.string.widgets_pin_downloads))
+            }
 
-                    OutlinedButton(
-                        modifier = Modifier.fillMaxWidth(),
-                        onClick = onPinQuickActionsWidgetClick
-                    ) {
-                        Text(text = stringResource(id = R.string.widgets_pin_quick_actions))
-                    }
-                }
-            } else {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Button(
-                        onClick = onSubscribeClick,
-                        enabled = !entitlementState.isLoading,
-                        modifier = Modifier.weight(1f),
-                    ) {
-                        val buttonText =
-                            if (!entitlementState.formattedPrice.isNullOrBlank()) {
-                                stringResource(
-                                    id = R.string.widgets_subscribe_with_price,
-                                    entitlementState.formattedPrice,
-                                )
-                            } else {
-                                stringResource(id = R.string.widgets_subscribe_button)
-                            }
-                        Text(text = buttonText)
-                    }
-
-                    OutlinedButton(
-                        onClick = onRestorePurchasesClick,
-                        enabled = !entitlementState.isLoading,
-                        modifier = Modifier.weight(1f),
-                    ) {
-                        Text(text = stringResource(id = R.string.widgets_restore_purchases))
-                    }
-                }
+            OutlinedButton(
+                modifier = Modifier.fillMaxWidth(),
+                onClick = onPinQuickActionsWidgetClick,
+            ) {
+                Text(text = stringResource(id = R.string.widgets_pin_quick_actions))
             }
         }
     }
@@ -861,6 +885,14 @@ private fun ThemeMode.labelRes(): Int =
         ThemeMode.LIGHT -> R.string.theme_mode_light
         ThemeMode.DARK -> R.string.theme_mode_dark
         ThemeMode.AMOLED -> R.string.theme_mode_amoled
+    }
+
+private fun TextScale.labelRes(): Int =
+    when (this) {
+        TextScale.SMALL -> R.string.text_size_small
+        TextScale.DEFAULT -> R.string.text_size_default
+        TextScale.LARGE -> R.string.text_size_large
+        TextScale.EXTRA_LARGE -> R.string.text_size_extra_large
     }
 
 private fun ThemeColor.labelRes(): Int =

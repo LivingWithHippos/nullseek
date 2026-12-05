@@ -47,6 +47,12 @@ import com.github.livingwithhippos.nullseek.widget.WIDGET_DEST_SETTINGS
 import com.github.livingwithhippos.nullseek.core.domain.DebridTorrent
 import com.github.livingwithhippos.nullseek.core.domain.DebridDownload
 import org.koin.compose.viewmodel.koinViewModel
+import com.github.livingwithhippos.nullseek.ui.theme.LocalReduceMotion
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.EnterTransition
 
 private fun NavigationSuiteType.toNullNavType() = when (this) {
     NavigationSuiteType.NavigationBar -> NullNavigationType.BOTTOM_NAVIGATION
@@ -224,10 +230,14 @@ private fun NullNavHost(
     reloadProviders: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val reduceMotion = LocalReduceMotion.current
     NavHost(
         modifier = modifier,
         navController = navController,
         startDestination = Route.Home,
+        // same fades as NavHost's defaults, skipped when motion is reduced
+        enterTransition = { if (reduceMotion) EnterTransition.None else fadeIn(animationSpec = tween(700)) },
+        exitTransition = { if (reduceMotion) ExitTransition.None else fadeOut(animationSpec = tween(700)) },
     ) {
         composable<Route.Home> {
             HomeScreen(

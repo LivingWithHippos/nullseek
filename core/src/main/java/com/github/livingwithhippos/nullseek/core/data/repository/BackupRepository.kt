@@ -86,6 +86,7 @@ data class PreferencesBackup(
     val searchCheckCache: Boolean? = null,
     val playlistSortByName: Boolean? = null,
     val imdbDetailsExpanded: Boolean? = null,
+    val playlistIncludeSubtitles: Boolean? = null,
     val searchSortOption: String? = null,
     val searchSortAscending: Boolean? = null,
     val searchMode: String? = null,
@@ -96,6 +97,10 @@ data class PreferencesBackup(
     val themeMode: String? = null,
     val themeColor: String? = null,
     val useStandardFont: Boolean? = null,
+    val textScale: String? = null,
+    val boldText: Boolean? = null,
+    val highContrast: Boolean? = null,
+    val reduceMotion: Boolean? = null,
     val externalDisclaimerAccepted: Boolean? = null,
 )
 
@@ -291,6 +296,11 @@ class BackupRepositoryImpl(
     private val themeModeKey = stringPreferencesKey("theme_mode")
     private val themeColorKey = stringPreferencesKey("theme_color")
     private val useStandardFontKey = booleanPreferencesKey("use_standard_font")
+    private val textScaleKey = stringPreferencesKey("text_scale")
+    private val boldTextKey = booleanPreferencesKey("bold_text")
+    private val highContrastKey = booleanPreferencesKey("high_contrast")
+    private val reduceMotionKey = booleanPreferencesKey("reduce_motion")
+    private val playlistIncludeSubtitlesKey = booleanPreferencesKey("playlist_include_subtitles")
     private val externalDisclaimerAcceptedKey = booleanPreferencesKey("external_disclaimer_accepted")
 
     override suspend fun createBackupJson(): Result<String> =
@@ -384,6 +394,7 @@ class BackupRepositoryImpl(
             searchCheckCache = preferences[searchCheckCacheKey],
             playlistSortByName = preferences[playlistSortByNameKey],
             imdbDetailsExpanded = preferences[imdbDetailsExpandedKey],
+            playlistIncludeSubtitles = preferences[playlistIncludeSubtitlesKey],
             searchSortOption = preferences[searchSortOptionKey],
             searchSortAscending = preferences[searchSortAscendingKey],
             searchMode = preferences[searchModeKey],
@@ -394,6 +405,10 @@ class BackupRepositoryImpl(
             themeMode = preferences[themeModeKey],
             themeColor = preferences[themeColorKey],
             useStandardFont = preferences[useStandardFontKey],
+            textScale = preferences[textScaleKey],
+            boldText = preferences[boldTextKey],
+            highContrast = preferences[highContrastKey],
+            reduceMotion = preferences[reduceMotionKey],
             externalDisclaimerAccepted = preferences[externalDisclaimerAcceptedKey],
         )
     }
@@ -409,6 +424,7 @@ class BackupRepositoryImpl(
             backup.searchCheckCache?.let { preferences[searchCheckCacheKey] = it }
             backup.playlistSortByName?.let { preferences[playlistSortByNameKey] = it }
             backup.imdbDetailsExpanded?.let { preferences[imdbDetailsExpandedKey] = it }
+            backup.playlistIncludeSubtitles?.let { preferences[playlistIncludeSubtitlesKey] = it }
             backup.searchSortOption?.let { preferences[searchSortOptionKey] = it }
             backup.searchSortAscending?.let { preferences[searchSortAscendingKey] = it }
             backup.searchMode?.let { preferences[searchModeKey] = it }
@@ -422,6 +438,10 @@ class BackupRepositoryImpl(
             backup.themeMode?.let { preferences[themeModeKey] = it }
             backup.themeColor?.let { preferences[themeColorKey] = it }
             backup.useStandardFont?.let { preferences[useStandardFontKey] = it }
+            backup.textScale?.let { preferences[textScaleKey] = it }
+            backup.boldText?.let { preferences[boldTextKey] = it }
+            backup.highContrast?.let { preferences[highContrastKey] = it }
+            backup.reduceMotion?.let { preferences[reduceMotionKey] = it }
             backup.externalDisclaimerAccepted?.let { preferences[externalDisclaimerAcceptedKey] = it }
         }
     }

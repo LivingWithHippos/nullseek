@@ -27,9 +27,12 @@ import com.github.livingwithhippos.nullseek.data.model.ExternalServiceCategory
 import com.github.livingwithhippos.nullseek.data.repository.DownloadZipMode
 import com.github.livingwithhippos.nullseek.data.repository.ExternalServicesRepository
 import com.github.livingwithhippos.nullseek.data.repository.PreferencesRepository
+import com.github.livingwithhippos.nullseek.ui.lists.ListKind
+import com.github.livingwithhippos.nullseek.ui.lists.ListsInvalidator
 import com.github.livingwithhippos.nullseek.ui.lists.PLAYLIST_MIME_TYPE
 import com.github.livingwithhippos.nullseek.ui.lists.UnlockedFile
 import com.github.livingwithhippos.nullseek.ui.lists.buildM3u8Playlist
+import com.github.livingwithhippos.nullseek.ui.lists.isPlayableMedia
 import com.github.livingwithhippos.nullseek.ui.lists.mediaFiles
 import com.github.livingwithhippos.nullseek.ui.lists.notUnlockedIn
 import com.github.livingwithhippos.nullseek.ui.lists.playlistFileName
@@ -83,7 +86,6 @@ sealed interface TorrentDetailEvent {
         val uri: Uri?,
     ) : TorrentDetailEvent
 
-    data object Deleted : TorrentDetailEvent
 
     /** a new torrent replaced this one in the details pane */
     data class OpenTorrent(
@@ -115,7 +117,6 @@ data class TorrentDetailUiState(
     val unlockProgress: Pair<Int, Int>? = null,
     val isRefreshing: Boolean = false,
     val isDownloading: Boolean = false,
-    val isDeleting: Boolean = false,
     val downloadLinkResult: DownloadLinkResult? = null,
     val isExporting: Boolean = false,
     val isLoadingFullInfo: Boolean = false,
@@ -131,6 +132,7 @@ class TorrentDetailViewModel(
     private val debridProvider: DebridServiceProvider,
     private val preferencesRepository: PreferencesRepository,
     private val externalServicesRepository: ExternalServicesRepository,
+    private val listsInvalidator: ListsInvalidator,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(TorrentDetailUiState())
     val uiState = _uiState.asStateFlow()
@@ -182,6 +184,10 @@ class TorrentDetailViewModel(
             started = SharingStarted.WhileSubscribed(5000),
             initialValue = false,
         )
+
+    // read when unlocking, so it must be current without a collector
+    private val playlistIncludeSubtitles: StateFlow<Boolean> =
+        preferencesRepository.playlistIncludeSubtitles.stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     fun playOnMedia(
         service: ExternalService,
@@ -583,7 +589,7 @@ class TorrentDetailViewModel(
         val torrent = _uiState.value.torrent ?: return
         unlockFiles(
             torrent.files
-                .mediaFiles()
+                .mediaFiles(includeSubtitles = playlistIncludeSubtitles.value)
                 .map { it.id }
                 .toSet(),
         )
@@ -598,10 +604,11 @@ class TorrentDetailViewModel(
     fun savePlaylist(context: Context) {
         val item = _uiState.value.torrent ?: return
         val files = _uiState.value.unlockedFiles
-        if (files.none { !it.failed }) return
+        if (files.none { it.isPlayableMedia }) return
         viewModelScope.launch {
             val sortByName = preferencesRepository.playlistSortByName.first()
-            val playlist = buildM3u8Playlist(files, sortByName)
+            val includeSubtitles = preferencesRepository.playlistIncludeSubtitles.first()
+            val playlist = buildM3u8Playlist(files, sortByName, includeSubtitles)
             val saved =
                 withContext(Dispatchers.IO) {
                     saveFileToPublicDownloads(
@@ -768,6 +775,7 @@ class TorrentDetailViewModel(
                 return@launch
             }
             val newId = (added as DebridResult.Ok).value.id
+            listsInvalidator.invalidate(ListKind.TORRENTS)
             when (val outcome = service.awaitConversion(newId)) {
                 is ConversionOutcome.NeedsSelection -> {
                     _uiState.value =
@@ -831,21 +839,10 @@ class TorrentDetailViewModel(
         val picking = _uiState.value.requeue as? RequeueState.Picking
         _uiState.value = _uiState.value.copy(requeue = null)
         if (picking != null) {
-            viewModelScope.launch { service.deleteTorrent(picking.newTorrent.id) }
-        }
-    }
-
-    fun deleteTorrent() {
-        val torrent = _uiState.value.torrent ?: return
-        viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(isDeleting = true, showDeleteConfirmDialog = false)
-            val response = service.deleteTorrent(torrent.id)
-            if (response is DebridResult.Ok) {
-                _events.emit(TorrentDetailEvent.ShowMessage("Torrent deleted"))
-                _events.emit(TorrentDetailEvent.Deleted)
-            } else {
-                _uiState.value = _uiState.value.copy(isDeleting = false)
-                _events.emit(TorrentDetailEvent.ShowMessage("Failed to delete torrent"))
+            viewModelScope.launch {
+                if (service.deleteTorrent(picking.newTorrent.id) is DebridResult.Ok) {
+                    listsInvalidator.invalidate(ListKind.TORRENTS)
+                }
             }
         }
     }

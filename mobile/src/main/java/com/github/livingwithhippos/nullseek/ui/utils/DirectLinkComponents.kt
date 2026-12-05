@@ -132,7 +132,7 @@ fun SingleVideoShortcut(
 @Composable
 fun MultipleVideosNotice(
     count: Int,
-    enabled: Boolean,
+    enabled: Boolean = true,
     onShowVideos: () -> Unit,
     modifier: Modifier = Modifier,
 ) {

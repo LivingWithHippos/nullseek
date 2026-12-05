@@ -67,6 +67,7 @@ import com.github.livingwithhippos.nullseek.utils.openWith
 import com.github.livingwithhippos.nullseek.utils.setClipboardText
 import com.github.livingwithhippos.nullseek.utils.shareText
 import com.github.livingwithhippos.nullseek.core.domain.DebridFile
+import com.github.livingwithhippos.nullseek.ui.lists.isPlayableMedia
 
 /** A file of a torrent, web or usenet download, so a single file list works for all of them. */
 data class DetailFile(
@@ -814,7 +815,7 @@ fun LazyListScope.unlockedFilesSection(
                     color = MaterialTheme.colorScheme.error,
                 )
             }
-            if (files.any { !it.failed }) {
+            if (files.any { it.isPlayableMedia }) {
                 TvActionButton(
                     text = stringResource(R.string.save_playlist),
                     icon = R.drawable.ic_download,
@@ -877,7 +878,7 @@ fun AllMediaLinksAction(
     mediaCount: Int,
     progress: Pair<Int, Int>?,
     hasUnlocked: Boolean,
-    enabled: Boolean,
+    enabled: Boolean = true,
     onClick: () -> Unit,
 ) {
     TvActionButton(

@@ -46,7 +46,8 @@ fun TvTorrentDetailScreen(
     isFullScreen: Boolean,
     onToggleFullScreen: () -> Unit,
     modifier: Modifier = Modifier,
-    onDeleted: () -> Unit = onClose,
+    // the parent deletes the item in the background and closes these details
+    onDelete: () -> Unit,
     // shows another torrent in this pane, e.g. the one added again with other files
     onOpenTorrent: (DebridTorrent) -> Unit = {},
     viewModel: TorrentDetailViewModel = koinViewModel(),
@@ -71,7 +72,6 @@ fun TvTorrentDetailScreen(
         viewModel.events.collect { event ->
             when (event) {
                 is TorrentDetailEvent.ShowMessage -> messenger.show(event.message)
-                TorrentDetailEvent.Deleted -> onDeleted()
                 is TorrentDetailEvent.PlaylistSaved -> messenger.show(event.message)
                 is TorrentDetailEvent.OpenTorrent -> onOpenTorrent(event.torrent)
             }
@@ -114,8 +114,8 @@ fun TvTorrentDetailScreen(
         files = if (torrent.needsFileSelection) emptyList() else torrent.files.map { it.toDetailFile() },
         filterFilesFullPath = filterFilesFullPath,
         // on Real-Debrid the files come together, the list is read-only
-        onDownloadFile = if (torrent.cached && capabilities.perFileLinks && !uiState.isDeleting) { file -> viewModel.startDownload(file.id, file.name) } else null,
-        onDownloadDirect = if (torrent.cached && capabilities.perFileLinks && !uiState.isDeleting) { file -> viewModel.downloadDirect(file.id, file.name) } else null,
+        onDownloadFile = if (torrent.cached && capabilities.perFileLinks) { file -> viewModel.startDownload(file.id, file.name) } else null,
+        onDownloadDirect = if (torrent.cached && capabilities.perFileLinks) { file -> viewModel.downloadDirect(file.id, file.name) } else null,
         isDownloading = uiState.isDownloading,
         actions = {
             val selectedFiles = torrent.files.filter { it.selected }
@@ -132,7 +132,7 @@ fun TvTorrentDetailScreen(
                         },
                     icon = R.drawable.ic_download,
                     primary = true,
-                    enabled = torrent.cached && progress == null && !uiState.isDeleting,
+                    enabled = torrent.cached && progress == null,
                     loading = progress != null,
                     onClick = viewModel::unlockAllFiles,
                 )
@@ -144,7 +144,7 @@ fun TvTorrentDetailScreen(
                     text = stringResource(if (isZip) R.string.action_generate_zip else R.string.action_download),
                     icon = R.drawable.ic_download,
                     primary = true,
-                    enabled = torrent.cached && !uiState.isDeleting,
+                    enabled = torrent.cached,
                     loading = uiState.isDownloading,
                     onClick = { viewModel.startDownload() },
                 )
@@ -156,7 +156,6 @@ fun TvTorrentDetailScreen(
                     mediaCount = mediaCount,
                     progress = uiState.unlockProgress,
                     hasUnlocked = uiState.unlockedFiles.isNotEmpty(),
-                    enabled = !uiState.isDeleting,
                     onClick = viewModel::unlockAllMedia,
                 )
             }
@@ -165,7 +164,6 @@ fun TvTorrentDetailScreen(
                     text = stringResource(R.string.action_export),
                     icon = R.drawable.ic_magnet,
                     loading = uiState.isExporting,
-                    enabled = !uiState.isDeleting,
                     onClick = { viewModel.showExportDialog(true) },
                 )
             }
@@ -174,7 +172,6 @@ fun TvTorrentDetailScreen(
                     text = stringResource(R.string.action_full_info),
                     icon = R.drawable.ic_info,
                     loading = uiState.isLoadingFullInfo,
-                    enabled = !uiState.isDeleting,
                     onClick = viewModel::loadFullInfo,
                 )
             }
@@ -185,7 +182,7 @@ fun TvTorrentDetailScreen(
                     text = stringResource(R.string.requeue_choose_files),
                     icon = R.drawable.ic_edit,
                     loading = uiState.requeue != null,
-                    enabled = uiState.requeue == null && !uiState.isDeleting,
+                    enabled = uiState.requeue == null,
                     onClick = viewModel::startRequeue,
                 )
             }
@@ -194,20 +191,18 @@ fun TvTorrentDetailScreen(
                     text = stringResource(R.string.action_refresh),
                     icon = R.drawable.ic_refresh,
                     loading = uiState.isRefreshing,
-                    enabled = !uiState.isDeleting,
                     onClick = { viewModel.refreshTorrent() },
                 )
             }
             TvActionButton(
                 text = stringResource(R.string.action_delete),
                 icon = R.drawable.ic_delete,
-                loading = uiState.isDeleting,
                 onClick = { viewModel.showDeleteConfirmDialog(true) },
             )
         },
         // TorBox can unlock single files, pick several to avoid a zip
         fileSelection =
-            if (capabilities.perFileLinks && torrent.cached && !uiState.isDeleting) {
+            if (capabilities.perFileLinks && torrent.cached) {
                 TvFileSelection(
                     active = selectionMode,
                     selected = selectedFiles,
@@ -324,7 +319,7 @@ fun TvTorrentDetailScreen(
             confirmText = stringResource(R.string.delete),
             onConfirm = {
                 viewModel.showDeleteConfirmDialog(false)
-                viewModel.deleteTorrent()
+                onDelete()
             },
             onDismiss = { viewModel.showDeleteConfirmDialog(false) },
             dismissText = stringResource(R.string.cancel),

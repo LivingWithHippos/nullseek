@@ -53,6 +53,9 @@ import com.github.livingwithhippos.nullseek.tv.ui.components.ErrorBanner
 import com.github.livingwithhippos.nullseek.tv.ui.components.LoadingBox
 import com.github.livingwithhippos.nullseek.tv.ui.components.TvActionButton
 import com.github.livingwithhippos.nullseek.tv.ui.components.TvTextField
+import com.github.livingwithhippos.nullseek.tv.ui.components.LocalMessenger
+import com.github.livingwithhippos.nullseek.ui.lists.ListKind
+import com.github.livingwithhippos.nullseek.ui.lists.ListsEvent
 import com.github.livingwithhippos.nullseek.ui.lists.ListsViewModel
 import com.github.livingwithhippos.nullseek.core.domain.DebridTorrent
 import com.github.livingwithhippos.nullseek.core.domain.DebridDownload
@@ -98,6 +101,28 @@ fun TvListsScreen(
     val torrents = viewModel.torrentsPagingFlow.collectAsLazyPagingItems()
     val webDownloads = viewModel.webPagingFlow.collectAsLazyPagingItems()
     val usenetDownloads = viewModel.usenetPagingFlow.collectAsLazyPagingItems()
+
+    val messenger = LocalMessenger.current
+    LaunchedEffect(viewModel) {
+        viewModel.events.collect { event ->
+            when (event) {
+                is ListsEvent.ShowMessage -> messenger.show(event.message)
+            }
+        }
+    }
+    // reload a list, bypassing the provider's cache, when it changed elsewhere (an add, a delete)
+    listOf(
+        ListKind.TORRENTS to torrents,
+        ListKind.WEB to webDownloads,
+        ListKind.USENET to usenetDownloads,
+    ).forEach { (kind, items) ->
+        LaunchedEffect(viewModel, kind) {
+            viewModel.refreshRequests(kind).collect {
+                viewModel.refreshHandled(kind)
+                items.refresh()
+            }
+        }
+    }
 
     val capabilities by viewModel.capabilities.collectAsStateWithLifecycle()
     // usenet is hidden on providers without it
@@ -231,9 +256,9 @@ fun TvListsScreen(
                                     onClose = closeDetail,
                                     isFullScreen = detailFullScreen,
                                     onToggleFullScreen = toggle,
-                                    onDeleted = {
+                                    onDelete = {
+                                        viewModel.deleteTorrent(it.id)
                                         closeDetail()
-                                        torrents.refresh()
                                     },
                                     onOpenTorrent = loadTorrentDetails,
                                 )
@@ -246,9 +271,9 @@ fun TvListsScreen(
                                     onClose = closeDetail,
                                     isFullScreen = detailFullScreen,
                                     onToggleFullScreen = toggle,
-                                    onDeleted = {
+                                    onDelete = {
+                                        viewModel.deleteWeb(it.id)
                                         closeDetail()
-                                        webDownloads.refresh()
                                     },
                                 )
                             }
@@ -260,9 +285,9 @@ fun TvListsScreen(
                                     onClose = closeDetail,
                                     isFullScreen = detailFullScreen,
                                     onToggleFullScreen = toggle,
-                                    onDeleted = {
+                                    onDelete = {
+                                        viewModel.deleteUsenet(it.id)
                                         closeDetail()
-                                        usenetDownloads.refresh()
                                     },
                                 )
                             }

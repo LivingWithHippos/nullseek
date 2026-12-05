@@ -7,10 +7,16 @@ plugins {
 
 android {
     namespace = "com.github.livingwithhippos.nullseek.tv"
-    compileSdk =
-        libs.versions.compileSdk
+
+    compileSdk {
+        version = release(libs.versions.compileSdk
             .get()
-            .toInt()
+            .toInt()) {
+            minorApiLevel = libs.versions.compileSdkMinor
+                .get()
+                .toInt()
+        }
+    }
 
     defaultConfig {
         applicationId = "com.github.livingwithhippos.nullseek.tv"
@@ -118,7 +124,10 @@ dependencies {
     implementation(libs.kotlinx.datetime)
 
     implementation(libs.square.logcat)
+
+    implementation(platform(libs.okhttp.bom))
     implementation(libs.okhttp)
+
     implementation(libs.torbox.client)
 
     implementation(platform(libs.koin.bom))

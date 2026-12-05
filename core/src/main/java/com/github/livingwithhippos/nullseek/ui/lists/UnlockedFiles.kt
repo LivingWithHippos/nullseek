@@ -8,6 +8,7 @@ import com.github.livingwithhippos.nullseek.core.domain.reason
 import com.github.livingwithhippos.nullseek.utils.FileTypeCategory
 import com.github.livingwithhippos.nullseek.utils.detectFileTypeCategory
 import com.github.livingwithhippos.nullseek.utils.isAudioFile
+import com.github.livingwithhippos.nullseek.utils.isSubtitleFile
 import com.github.livingwithhippos.nullseek.utils.isVideoFile
 
 /** A file of a download, unlocked with its own link. */
@@ -26,9 +27,20 @@ data class UnlockedFile(
     val failed: Boolean get() = error != null
 }
 
-/** The video and audio files that can be downloaded. */
-fun List<DebridFile>.mediaFiles(): List<DebridFile> =
-    filter { it.selected && (isVideoFile(it.name, it.mimetype) || isAudioFile(it.name, it.mimetype)) }
+/** A video or audio file with a working link, the only kind a playlist plays. */
+val UnlockedFile.isPlayableMedia: Boolean
+    get() = !failed && url.isNotBlank() && (fileType == FileTypeCategory.VIDEO || fileType == FileTypeCategory.AUDIO)
+
+/** The video and audio files that can be downloaded, plus the subtitles when [includeSubtitles]. */
+fun List<DebridFile>.mediaFiles(includeSubtitles: Boolean = false): List<DebridFile> =
+    filter {
+        it.selected &&
+            (
+                isVideoFile(it.name, it.mimetype) ||
+                    isAudioFile(it.name, it.mimetype) ||
+                    (includeSubtitles && isSubtitleFile(it.name))
+            )
+    }
 
 /** How an unlock of several files ended. */
 data class UnlockOutcome(
@@ -149,21 +161,58 @@ val naturalNameOrder: Comparator<String> =
 /** The type of the saved playlists. */
 const val PLAYLIST_MIME_TYPE = "application/vnd.apple.mpegurl"
 
-/** An M3U8 playlist with the links that worked, in list order or sorted by name. */
+/**
+ * An M3U8 playlist with the video and audio links that worked, in list order or sorted by name.
+ * With [includeSubtitles] each video gets its unlocked subtitle as a VLC `sub-file` option.
+ */
 fun buildM3u8Playlist(
     files: List<UnlockedFile>,
     sortByName: Boolean,
+    includeSubtitles: Boolean = false,
 ): String {
-    val working = files.filter { !it.failed && it.url.isNotBlank() }
-    val ordered = if (sortByName) working.sortedWith(compareBy(naturalNameOrder) { it.name }) else working
+    val media = files.filter { it.isPlayableMedia }
+    val ordered = if (sortByName) media.sortedWith(compareBy(naturalNameOrder) { it.name }) else media
+    val subtitles =
+        if (includeSubtitles) {
+            files
+                .filter { !it.failed && it.url.isNotBlank() && it.fileType == FileTypeCategory.SUBTITLE }
+                .sortedWith(compareBy(naturalNameOrder) { it.name })
+        } else {
+            emptyList()
+        }
+    val singleVideo = media.count { it.fileType == FileTypeCategory.VIDEO } == 1
     return buildString {
         append("#EXTM3U\n")
         ordered.forEach { file ->
             val title = file.name.replace('\r', ' ').replace('\n', ' ')
             append("#EXTINF:-1,").append(title).append('\n')
+            if (file.fileType == FileTypeCategory.VIDEO) {
+                subtitleFor(file, subtitles, singleVideo)?.let { append("#EXTVLCOPT:sub-file=").append(it.url).append('\n') }
+            }
             append(file.url).append('\n')
         }
     }
+}
+
+private fun String.baseName(): String = substringBeforeLast('.').lowercase()
+
+/**
+ * The subtitle of [video]: same name, else same name plus a suffix like `.en`,
+ * else the first one when it's the only video. [subtitles] must be in name order.
+ */
+internal fun subtitleFor(
+    video: UnlockedFile,
+    subtitles: List<UnlockedFile>,
+    singleVideo: Boolean,
+): UnlockedFile? {
+    if (subtitles.isEmpty()) return null
+    val base = video.name.baseName()
+    return subtitles.firstOrNull { it.name.baseName() == base }
+        ?: subtitles.firstOrNull { sub ->
+            val subBase = sub.name.baseName()
+            subBase.length > base.length && subBase.startsWith(base) && subBase[base.length] in ".-_"
+        }
+        ?: subtitles.firstOrNull().takeIf { singleVideo }
 }
 
 /** A file name for the playlist of [itemName], without characters file systems refuse. */

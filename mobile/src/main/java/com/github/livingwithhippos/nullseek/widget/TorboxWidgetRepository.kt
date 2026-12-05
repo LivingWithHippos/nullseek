@@ -6,7 +6,6 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.glance.appwidget.updateAll
-import com.github.livingwithhippos.nullseek.billing.EntitlementCache
 import com.github.livingwithhippos.nullseek.core.data.repository.NullProviderRepository
 import com.github.livingwithhippos.nullseek.core.domain.DebridDownload
 import com.github.livingwithhippos.nullseek.core.domain.DebridResult
@@ -27,7 +26,6 @@ class TorboxWidgetRepository(
     private val dataStore: DataStore<Preferences>,
     private val providerRepository: NullProviderRepository,
     private val debridProvider: DebridServiceProvider,
-    private val entitlementCache: EntitlementCache,
 ) {
     private val json =
         Json {
@@ -51,11 +49,6 @@ class TorboxWidgetRepository(
     }
 
     suspend fun refreshWidgetData(): DownloadsWidgetSnapshot {
-        if (!entitlementCache.isUnlocked()) {
-            updateAllWidgets(context)
-            return getSnapshot()
-        }
-
         val activeProvider = providerRepository.getActive()
         if (activeProvider == null) {
             val noProviderSnapshot =

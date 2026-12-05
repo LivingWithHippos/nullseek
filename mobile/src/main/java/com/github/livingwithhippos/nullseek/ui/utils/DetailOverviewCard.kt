@@ -38,6 +38,8 @@ import com.github.livingwithhippos.nullseek.core.utils.convertToSize
 import com.github.livingwithhippos.nullseek.core.utils.formatToLocalDate
 import com.github.livingwithhippos.nullseek.utils.setClipboardText
 import com.github.livingwithhippos.nullseek.utils.shareText
+import com.github.livingwithhippos.nullseek.ui.theme.reducedExit
+import com.github.livingwithhippos.nullseek.ui.theme.reducedEnter
 
 /** Everything the overview card shows; each details screen maps its DTO into this. */
 data class OverviewInfo(
@@ -300,7 +302,7 @@ fun CollapsibleDetails(
                 tint = MaterialTheme.colorScheme.primary,
             )
         }
-        AnimatedVisibility(visible = expanded) {
+        AnimatedVisibility(visible = expanded, enter = reducedEnter(), exit = reducedExit()) {
             Column(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 content = content,

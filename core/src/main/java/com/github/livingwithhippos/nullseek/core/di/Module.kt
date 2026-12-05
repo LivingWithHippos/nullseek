@@ -43,6 +43,7 @@ import com.github.livingwithhippos.nullseek.data.repository.PreferencesRepositor
 import com.github.livingwithhippos.nullseek.ui.addons.AddonsViewModel
 import com.github.livingwithhippos.nullseek.ui.externalservices.ExternalServicesViewModel
 import com.github.livingwithhippos.nullseek.ui.externalservices.IndexersViewModel
+import com.github.livingwithhippos.nullseek.ui.lists.ListsInvalidator
 import com.github.livingwithhippos.nullseek.ui.lists.ListsViewModel
 import com.github.livingwithhippos.nullseek.ui.lists.torrent.TorrentDetailViewModel
 import com.github.livingwithhippos.nullseek.ui.lists.usenet.UsenetDetailViewModel
@@ -59,6 +60,7 @@ import com.github.livingwithhippos.torbox.client.TorboxClient
 import com.github.livingwithhippos.torbox.network.TorboxAuthState
 import com.github.livingwithhippos.torbox.network.TorboxClientConfig
 import okhttp3.OkHttpClient
+import okhttp3.logging.HttpLoggingInterceptor
 import org.koin.dsl.module
 import org.koin.plugin.module.dsl.create
 import org.koin.plugin.module.dsl.viewModel
@@ -193,14 +195,22 @@ private val storageModule =
         }
     }
 
-private val repositoryModule =
+private fun repositoryModule(debug: Boolean = false) =
     module {
         single {
             OkHttpClient
                 .Builder()
                 .connectTimeout(10, TimeUnit.SECONDS)
                 .readTimeout(15, TimeUnit.SECONDS)
-                .build()
+                .apply {
+                    if (debug) {
+                        addNetworkInterceptor(
+                            HttpLoggingInterceptor().apply {
+                                level = HttpLoggingInterceptor.Level.BODY
+                            },
+                        )
+                    }
+                }.build()
         }
         single { NetworkMonitor(get()) }
         single { KodiRemoteClient(get()) }
@@ -212,6 +222,7 @@ private val repositoryModule =
         single { DownloadCreator(get()) }
         single { CacheChecker(get()) }
         single { AddonSearchHelper(get()) }
+        single { ListsInvalidator() }
     }
 
 /** ViewModels shared by the mobile and TV apps. */
@@ -236,6 +247,6 @@ fun appModule(debug: Boolean) =
     module {
         includes(networkModule(logLevel = if (debug) "body" else "none"))
         includes(storageModule)
-        includes(repositoryModule)
+        includes(repositoryModule(debug))
         includes(viewModelModule)
     }

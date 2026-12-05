@@ -159,6 +159,25 @@
     <string name="download_zip_preference_uncompressed">Always uncompressed</string>
     <string name="settings_title">Settings</string>
     <string name="settings_downloads_section">Downloads</string>
+    <string name="settings_section_accounts">Accounts &amp; services</string>
+    <string name="settings_section_appearance">Appearance</string>
+    <string name="settings_section_lists_search">Lists &amp; search</string>
+    <string name="settings_section_widgets">Widgets</string>
+    <string name="settings_section_data">Data</string>
+    <string name="settings_section_support">Support</string>
+    <string name="settings_section_accessibility">Accessibility</string>
+    <string name="text_size_title">Text size</string>
+    <string name="text_size_summary">Applied on top of the system font size</string>
+    <string name="text_size_small">Small</string>
+    <string name="text_size_default">Default</string>
+    <string name="text_size_large">Large</string>
+    <string name="text_size_extra_large">Extra large</string>
+    <string name="bold_text_title">Bold text</string>
+    <string name="bold_text_summary">Make all text heavier</string>
+    <string name="high_contrast_title">High contrast</string>
+    <string name="high_contrast_summary">Stronger text and outline colors</string>
+    <string name="reduce_motion_title">Reduce motion</string>
+    <string name="reduce_motion_summary">Turn off the app\'s expand, fade and screen animations</string>
     <string name="expand_menu">Expand menu</string>
     <string name="action_open_with">Open with</string>
     <string name="open_with_no_app">No app found to open this link</string>
@@ -415,7 +434,7 @@
     <string name="download_link_direct">Direct link</string>
     <string name="download_link_zipped_hint">Zipped links can\'t be streamed. Download a single media file for a direct link.</string>
     <string name="download_mixed_notice">Downloading everything creates a zip. To stream, use the button above or select a video from the file list below.</string>
-    <string name="download_largest_video">Download only the video</string>
+    <string name="download_largest_video">Generate link only for video</string>
     <string name="download_multiple_videos_title">%1$d videos found</string>
     <string name="download_multiple_videos_notice">Pick a video from the file list to get its streamable link.</string>
     <string name="download_show_videos">Show videos</string>
@@ -447,14 +466,9 @@
     <string name="filter_files_full_path_title">Filter files by full path</string>
     <string name="filter_files_full_path_summary">Match the full file path in detail file search instead of only the file name</string>
 
-    <!-- Widgets & Premium -->
-    <string name="widgets_premium_title">Home Screen Widgets</string>
-    <string name="widgets_foss_summary">Open Source Edition — All TorBox home screen widgets are unlocked</string>
-    <string name="widgets_playstore_unlocked_summary">Subscription active — All TorBox home screen widgets are unlocked</string>
-    <string name="widgets_playstore_locked_summary">Unlock the TorBox Active Downloads and Quick Actions home screen widgets with a subscription</string>
-    <string name="widgets_subscribe_button">Subscribe to Unlock</string>
-    <string name="widgets_subscribe_with_price">Subscribe (%1$s)</string>
-    <string name="widgets_restore_purchases">Restore purchases</string>
+    <!-- Widgets -->
+    <string name="widgets_title">Home Screen Widgets</string>
+    <string name="widgets_summary">Add the TorBox Active Downloads and Quick Actions widgets to your home screen</string>
     <string name="widgets_pin_downloads">Add Downloads Widget</string>
     <string name="widgets_pin_quick_actions">Add Quick Actions Widget</string>
     <string name="widgets_pin_unsupported">Your launcher does not support pinning widgets directly. Add them from your home screen widget picker.</string>
@@ -462,8 +476,6 @@
     <string name="widget_downloads_description">Shows active and recent TorBox torrents, web downloads, and usenet transfers</string>
     <string name="widget_quick_actions_label">TorBox Quick Actions</string>
     <string name="widget_quick_actions_description">Shortcuts to add downloads, search, and open your TorBox lists</string>
-    <string name="widget_locked_title">Premium Widget</string>
-    <string name="widget_locked_message">Subscribe in NullSeek to unlock TorBox home screen widgets</string>
     <string name="widget_setup_needed_title">TorBox Account Needed</string>
     <string name="widget_setup_needed_message">Tap to configure your TorBox API token in NullSeek</string>
     <string name="widget_no_downloads">No active or recent downloads</string>
@@ -603,6 +615,8 @@
     <string name="save_playlist">Save M3U8 playlist</string>
     <string name="playlist_sort_title">Sort playlists alphabetically</string>
     <string name="playlist_sort_summary">Order the files of saved M3U8 playlists by name, numbers in order (useful for series)</string>
+    <string name="playlist_subtitles_title">Subtitles in playlists</string>
+    <string name="playlist_subtitles_summary">Adds the unlocked subtitles to each video for VLC. Links for all media also gets the subtitle links</string>
     <string name="playlist_saved">Playlist saved to Downloads</string>
     <string name="playlist_save_failed">Failed to save the playlist</string>
     <string name="playlist_no_app">No app can open the playlist</string>

@@ -157,6 +157,25 @@
     <string name="download_zip_preference_uncompressed">Sempre non compresso</string>
     <string name="settings_title">Impostazioni</string>
     <string name="settings_downloads_section">Download</string>
+    <string name="settings_section_accounts">Account e servizi</string>
+    <string name="settings_section_appearance">Aspetto</string>
+    <string name="settings_section_lists_search">Liste e ricerca</string>
+    <string name="settings_section_widgets">Widget</string>
+    <string name="settings_section_data">Dati</string>
+    <string name="settings_section_support">Supporto</string>
+    <string name="settings_section_accessibility">Accessibilità</string>
+    <string name="text_size_title">Dimensione testo</string>
+    <string name="text_size_summary">Si somma alla dimensione del carattere di sistema</string>
+    <string name="text_size_small">Piccolo</string>
+    <string name="text_size_default">Predefinito</string>
+    <string name="text_size_large">Grande</string>
+    <string name="text_size_extra_large">Molto grande</string>
+    <string name="bold_text_title">Testo in grassetto</string>
+    <string name="bold_text_summary">Rende tutto il testo più spesso</string>
+    <string name="high_contrast_title">Contrasto elevato</string>
+    <string name="high_contrast_summary">Colori di testo e bordi più marcati</string>
+    <string name="reduce_motion_title">Riduci animazioni</string>
+    <string name="reduce_motion_summary">Disattiva le animazioni di espansione, dissolvenza e cambio schermata</string>
     <string name="expand_menu">Espandi menu</string>
     <string name="action_open_with">Apri con</string>
     <string name="open_with_no_app">Nessuna app trovata per aprire questo link</string>
@@ -438,14 +457,9 @@
     <string name="filter_files_full_path_title">Filtra i file per percorso completo</string>
     <string name="filter_files_full_path_summary">Nella ricerca dei file del dettaglio confronta il percorso completo invece del solo nome del file</string>
 
-    <!-- Widgets & Premium -->
-    <string name="widgets_premium_title">Widget della schermata Home</string>
-    <string name="widgets_foss_summary">Edizione open source: tutti i widget TorBox per la schermata Home sono sbloccati</string>
-    <string name="widgets_playstore_unlocked_summary">Abbonamento attivo: tutti i widget TorBox per la schermata Home sono sbloccati</string>
-    <string name="widgets_playstore_locked_summary">Sblocca con un abbonamento i widget TorBox Download attivi e Azioni rapide per la schermata Home</string>
-    <string name="widgets_subscribe_button">Abbonati per sbloccare</string>
-    <string name="widgets_subscribe_with_price">Abbonati (%1$s)</string>
-    <string name="widgets_restore_purchases">Ripristina acquisti</string>
+    <!-- Widgets -->
+    <string name="widgets_title">Widget della schermata Home</string>
+    <string name="widgets_summary">Aggiungi alla schermata Home i widget TorBox Download attivi e Azioni rapide</string>
     <string name="widgets_pin_downloads">Aggiungi il widget Download</string>
     <string name="widgets_pin_quick_actions">Aggiungi il widget Azioni rapide</string>
     <string name="widgets_pin_unsupported">Il tuo launcher non permette di aggiungere i widget direttamente. Aggiungili dal selettore dei widget della schermata Home.</string>
@@ -453,8 +467,6 @@
     <string name="widget_downloads_description">Mostra i torrent, i download web e i trasferimenti Usenet di TorBox attivi e recenti</string>
     <string name="widget_quick_actions_label">Azioni rapide TorBox</string>
     <string name="widget_quick_actions_description">Scorciatoie per aggiungere download, cercare e aprire i tuoi elenchi TorBox</string>
-    <string name="widget_locked_title">Widget premium</string>
-    <string name="widget_locked_message">Abbonati in NullSeek per sbloccare i widget TorBox per la schermata Home</string>
     <string name="widget_setup_needed_title">Serve un account TorBox</string>
     <string name="widget_setup_needed_message">Tocca per configurare la tua chiave API TorBox in NullSeek</string>
     <string name="widget_no_downloads">Nessun download attivo o recente</string>
@@ -591,6 +603,8 @@
     <string name="save_playlist">Salva playlist M3U8</string>
     <string name="playlist_sort_title">Ordina le playlist alfabeticamente</string>
     <string name="playlist_sort_summary">Ordina per nome i file delle playlist M3U8 salvate, con i numeri in ordine (utile per le serie)</string>
+    <string name="playlist_subtitles_title">Sottotitoli nelle playlist</string>
+    <string name="playlist_subtitles_summary">Aggiunge i sottotitoli sbloccati a ogni video per VLC. Link per tutti i media ottiene anche i link dei sottotitoli</string>
     <string name="playlist_saved">Playlist salvata in Download</string>
     <string name="playlist_save_failed">Impossibile salvare la playlist</string>
     <string name="playlist_no_app">Nessuna app può aprire la playlist</string>

@@ -12,7 +12,7 @@ An Android application to interact with [Torbox.](https://torbox.app)
 - manage web, torrent and usenet lists
 - create new downloads from links/magnets/torrents
 - send media to remote Kodi/VLC devices
-- two widgets for monitoring/adding links (free for FOSS users, premium on the Play Store (todo))
+- two widgets for monitoring/adding links
 - support for searching files via Torznab/Stremio addons
 
 | User                                                                                                              | New Download                                                                                                       | IMDB                                                                                                       |

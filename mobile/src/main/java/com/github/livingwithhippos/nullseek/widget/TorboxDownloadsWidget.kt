@@ -40,7 +40,6 @@ import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import com.github.livingwithhippos.nullseek.MainActivity
-import com.github.livingwithhippos.nullseek.billing.EntitlementCache
 import com.github.livingwithhippos.nullseek.core.R
 import com.github.livingwithhippos.nullseek.core.utils.convertToSize
 import com.github.livingwithhippos.nullseek.core.utils.formatSpeed
@@ -50,30 +49,21 @@ import org.koin.core.component.inject
 class TorboxDownloadsWidget :
     GlanceAppWidget(),
     KoinComponent {
-    private val entitlementCache: EntitlementCache by inject()
     private val widgetRepository: TorboxWidgetRepository by inject()
 
     override suspend fun provideGlance(
         context: Context,
         id: GlanceId,
     ) {
-        val isUnlocked = entitlementCache.isUnlocked()
-        val snapshot =
-            if (isUnlocked) {
-                val cached = widgetRepository.getSnapshot()
-                if (cached.lastUpdatedEpochMillis == 0L) {
-                    TorboxWidgetUpdateWorker.enqueueImmediate(context)
-                }
-                cached
-            } else {
-                DownloadsWidgetSnapshot()
-            }
+        val snapshot = widgetRepository.getSnapshot()
+        if (snapshot.lastUpdatedEpochMillis == 0L) {
+            TorboxWidgetUpdateWorker.enqueueImmediate(context)
+        }
 
         provideContent {
             GlanceTheme {
                 DownloadsWidgetContent(
                     context = context,
-                    isUnlocked = isUnlocked,
                     snapshot = snapshot,
                 )
             }
@@ -113,7 +103,6 @@ internal fun createWidgetLaunchIntent(
 @Composable
 private fun DownloadsWidgetContent(
     context: Context,
-    isUnlocked: Boolean,
     snapshot: DownloadsWidgetSnapshot,
 ) {
     Box(
@@ -124,14 +113,7 @@ private fun DownloadsWidgetContent(
                 .cornerRadius(16.dp)
                 .padding(12.dp),
     ) {
-        if (!isUnlocked) {
-            LockedWidgetView(
-                title = context.getString(R.string.widget_locked_title),
-                message = context.getString(R.string.widget_locked_message),
-                buttonLabel = context.getString(R.string.widgets_subscribe_button),
-                unlockIntent = createWidgetLaunchIntent(context, WIDGET_DEST_SETTINGS),
-            )
-        } else if (!snapshot.hasProvider) {
+        if (!snapshot.hasProvider) {
             LockedWidgetView(
                 title = context.getString(R.string.widget_setup_needed_title),
                 message = context.getString(R.string.widget_setup_needed_message),

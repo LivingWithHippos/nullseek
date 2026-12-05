@@ -71,6 +71,16 @@ enum class ThemeColor {
     TORBOX,
 }
 
+/** In-app text size, applied on top of the system font size. */
+enum class TextScale(
+    val factor: Float,
+) {
+    SMALL(0.85f),
+    DEFAULT(1.0f),
+    LARGE(1.15f),
+    EXTRA_LARGE(1.3f),
+}
+
 class PreferencesRepository(
     private val dataStore: DataStore<Preferences>,
 ) {
@@ -84,6 +94,7 @@ class PreferencesRepository(
     private val playlistSortByNameKey = booleanPreferencesKey("playlist_sort_by_name")
     private val imdbDetailsExpandedKey = booleanPreferencesKey("imdb_details_expanded")
     private val filterFilesFullPathKey = booleanPreferencesKey("filter_files_full_path")
+    private val playlistIncludeSubtitlesKey = booleanPreferencesKey("playlist_include_subtitles")
 
     private val searchSortOptionKey = stringPreferencesKey("search_sort_option")
     private val searchSortAscendingKey = booleanPreferencesKey("search_sort_ascending")
@@ -95,6 +106,10 @@ class PreferencesRepository(
     private val themeModeKey = stringPreferencesKey("theme_mode")
     private val themeColorKey = stringPreferencesKey("theme_color")
     private val useStandardFontKey = booleanPreferencesKey("use_standard_font")
+    private val textScaleKey = stringPreferencesKey("text_scale")
+    private val boldTextKey = booleanPreferencesKey("bold_text")
+    private val highContrastKey = booleanPreferencesKey("high_contrast")
+    private val reduceMotionKey = booleanPreferencesKey("reduce_motion")
     private val externalDisclaimerAcceptedKey = booleanPreferencesKey("external_disclaimer_accepted")
 
     // null means the user has not chosen yet
@@ -185,6 +200,51 @@ class PreferencesRepository(
             } else {
                 preferences.remove(useStandardFontKey)
             }
+        }
+    }
+
+    val textScale: Flow<TextScale> =
+        dataStore.data.map { preferences ->
+            val raw = preferences[textScaleKey]
+            TextScale.entries.firstOrNull { it.name == raw } ?: TextScale.DEFAULT
+        }
+
+    suspend fun setTextScale(scale: TextScale) {
+        dataStore.edit { preferences ->
+            if (scale == TextScale.DEFAULT) {
+                preferences.remove(textScaleKey)
+            } else {
+                preferences[textScaleKey] = scale.name
+            }
+        }
+    }
+
+    // off by default: playlists only list the media files
+    val playlistIncludeSubtitles: Flow<Boolean> = flag(playlistIncludeSubtitlesKey)
+
+    suspend fun setPlaylistIncludeSubtitles(enabled: Boolean) = setFlag(playlistIncludeSubtitlesKey, enabled)
+
+    val boldText: Flow<Boolean> = flag(boldTextKey)
+
+    suspend fun setBoldText(enabled: Boolean) = setFlag(boldTextKey, enabled)
+
+    val highContrast: Flow<Boolean> = flag(highContrastKey)
+
+    suspend fun setHighContrast(enabled: Boolean) = setFlag(highContrastKey, enabled)
+
+    val reduceMotion: Flow<Boolean> = flag(reduceMotionKey)
+
+    suspend fun setReduceMotion(enabled: Boolean) = setFlag(reduceMotionKey, enabled)
+
+    // switches that are off by default: the key is only stored while they're on
+    private fun flag(key: Preferences.Key<Boolean>): Flow<Boolean> = dataStore.data.map { it[key] ?: false }
+
+    private suspend fun setFlag(
+        key: Preferences.Key<Boolean>,
+        enabled: Boolean,
+    ) {
+        dataStore.edit { preferences ->
+            if (enabled) preferences[key] = true else preferences.remove(key)
         }
     }
 

@@ -41,6 +41,11 @@ class BackupRepositoryTest {
                         themeMode = ThemeMode.AMOLED.name,
                         themeColor = ThemeColor.TORBOX.name,
                         useStandardFont = true,
+                        textScale = TextScale.LARGE.name,
+                        boldText = true,
+                        highContrast = true,
+                        reduceMotion = true,
+                        playlistIncludeSubtitles = true,
                         externalDisclaimerAccepted = true,
                     ),
                 providers =

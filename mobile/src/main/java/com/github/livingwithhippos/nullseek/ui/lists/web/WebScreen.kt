@@ -23,6 +23,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -37,6 +38,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.paging.LoadState
 import androidx.paging.PagingData
+import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemKey
 import com.github.livingwithhippos.nullseek.core.R
@@ -55,6 +57,7 @@ import com.github.livingwithhippos.nullseek.ui.utils.NullContentType
 import com.github.livingwithhippos.nullseek.ui.utils.NullNavigationType
 import com.github.livingwithhippos.nullseek.core.domain.DebridDownload
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 
 @Composable
 fun WebScreen(
@@ -64,11 +67,27 @@ fun WebScreen(
     webDownload: DebridDownload?,
     flow: Flow<PagingData<DebridDownload>>,
     loadDetails: (webDownload: DebridDownload) -> Unit,
-    closeDetails: () -> Unit
+    closeDetails: () -> Unit,
+    // deletes the item with this id in the background
+    onDelete: (id: String) -> Unit = {},
+    // emits when the list changed elsewhere (an add, a delete) and has to be reloaded
+    refreshRequests: Flow<Unit> = emptyFlow(),
+    // called right before that reload, so it bypasses the provider's cache
+    onRefreshHandled: () -> Unit = {},
 ) {
     val context = LocalContext.current
+    // collected here so the list can be refreshed while the details are shown
+    val lazyPagingItems = flow.collectAsLazyPagingItems()
+    LaunchedEffect(refreshRequests) {
+        refreshRequests.collect {
+            onRefreshHandled()
+            lazyPagingItems.refresh()
+        }
+    }
     // kept here so the query survives opening/closing the details
     var query by rememberSaveable { mutableStateOf("") }
+    // kept here too, so the scroll position survives opening/closing the details
+    val listState = rememberLazyListState()
 
     if (webDownload != null) {
         WebDownloadDetailScreen(
@@ -77,12 +96,17 @@ fun WebScreen(
             navigationType = navigationType,
             webDownload = webDownload,
             closeDetails = closeDetails,
+            onDelete = {
+                onDelete(webDownload.id)
+                closeDetails()
+            },
         )
     } else {
         WebDownloadsScreen(
             modifier = modifier,
             context = context,
-            flow = flow,
+            lazyPagingItems = lazyPagingItems,
+            listState = listState,
             query = query,
             onQueryChange = { query = it },
             loadDetails = loadDetails
@@ -94,13 +118,12 @@ fun WebScreen(
 private fun WebDownloadsScreen(
     modifier: Modifier = Modifier,
     context: Context = LocalContext.current,
-    flow: Flow<PagingData<DebridDownload>>,
+    lazyPagingItems: LazyPagingItems<DebridDownload>,
+    listState: LazyListState,
     query: String,
     onQueryChange: (String) -> Unit,
     loadDetails: (webDownload: DebridDownload) -> Unit
 ) {
-    val listState: LazyListState = rememberLazyListState()
-    val lazyPagingItems = flow.collectAsLazyPagingItems()
     val find = rememberFindInListState(lazyPagingItems, query, listState) { it.name }
 
     Column(

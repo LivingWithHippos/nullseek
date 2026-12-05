@@ -9,6 +9,7 @@ import com.github.livingwithhippos.nullseek.data.repository.DEFAULT_PAGING_LOAD_
 import com.github.livingwithhippos.nullseek.data.repository.DownloadZipMode
 import com.github.livingwithhippos.nullseek.data.repository.PreferencesRepository
 import com.github.livingwithhippos.nullseek.data.repository.SeedingOption
+import com.github.livingwithhippos.nullseek.data.repository.TextScale
 import com.github.livingwithhippos.nullseek.data.repository.ThemeColor
 import com.github.livingwithhippos.nullseek.data.repository.ThemeMode
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -122,6 +123,41 @@ class SettingsViewModel(
             initialValue = false,
         )
 
+    val textScale: StateFlow<TextScale> =
+        preferencesRepository.textScale.stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = TextScale.DEFAULT,
+        )
+
+    val playlistIncludeSubtitles: StateFlow<Boolean> =
+        preferencesRepository.playlistIncludeSubtitles.stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = false,
+        )
+
+    val boldText: StateFlow<Boolean> =
+        preferencesRepository.boldText.stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = false,
+        )
+
+    val highContrast: StateFlow<Boolean> =
+        preferencesRepository.highContrast.stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = false,
+        )
+
+    val reduceMotion: StateFlow<Boolean> =
+        preferencesRepository.reduceMotion.stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = false,
+        )
+
     val externalDisclaimerAccepted: StateFlow<Boolean> =
         preferencesRepository.externalDisclaimerAccepted.stateIn(
             scope = viewModelScope,
@@ -185,6 +221,26 @@ class SettingsViewModel(
 
     fun setUseStandardFont(enabled: Boolean) {
         viewModelScope.launch { preferencesRepository.setUseStandardFont(enabled) }
+    }
+
+    fun setTextScale(scale: TextScale) {
+        viewModelScope.launch { preferencesRepository.setTextScale(scale) }
+    }
+
+    fun setPlaylistIncludeSubtitles(enabled: Boolean) {
+        viewModelScope.launch { preferencesRepository.setPlaylistIncludeSubtitles(enabled) }
+    }
+
+    fun setBoldText(enabled: Boolean) {
+        viewModelScope.launch { preferencesRepository.setBoldText(enabled) }
+    }
+
+    fun setHighContrast(enabled: Boolean) {
+        viewModelScope.launch { preferencesRepository.setHighContrast(enabled) }
+    }
+
+    fun setReduceMotion(enabled: Boolean) {
+        viewModelScope.launch { preferencesRepository.setReduceMotion(enabled) }
     }
 
     fun exportBackup() {

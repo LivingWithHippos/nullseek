@@ -82,7 +82,6 @@ import com.github.livingwithhippos.nullseek.ui.theme.FilterChip
 import com.github.livingwithhippos.nullseek.ui.theme.NullSeekTheme
 import com.github.livingwithhippos.nullseek.ui.theme.OutlinedButton
 import com.github.livingwithhippos.nullseek.ui.theme.TextButton
-import com.github.livingwithhippos.nullseek.ui.utils.DeletingOverlay
 import com.github.livingwithhippos.nullseek.ui.utils.DetailOverviewCard
 import com.github.livingwithhippos.nullseek.ui.utils.DownloadLinkTypeRow
 import com.github.livingwithhippos.nullseek.ui.utils.DownloadZipModal
@@ -116,6 +115,8 @@ fun UsenetDetailScreen(
     navigationType: NullNavigationType,
     item: DebridDownload,
     closeDetails: () -> Unit,
+    // the parent deletes the item in the background and closes these details
+    onDelete: () -> Unit,
     viewModel: UsenetDetailViewModel = koinViewModel(),
 ) {
     BackHandler {
@@ -140,7 +141,7 @@ fun UsenetDetailScreen(
         viewModel.events.collect { event ->
             when (event) {
                 is UsenetDetailEvent.ShowMessage -> {
-                    // don't wait for the snackbar, or Deleted would be handled only after it hides
+                    // don't wait for the snackbar, so the following events are handled right away
                     launch { snackbarHostState.showSnackbar(event.message) }
                 }
 
@@ -160,10 +161,6 @@ fun UsenetDetailScreen(
                             snackbarHostState.showSnackbar(context.getString(R.string.playlist_no_app))
                         }
                     }
-                }
-
-                is UsenetDetailEvent.Deleted -> {
-                    closeDetails()
                 }
             }
         }
@@ -201,9 +198,11 @@ fun UsenetDetailScreen(
                 },
                 onDismissDownloadModal = { viewModel.dismissDownloadModal() },
                 onShowDeleteDialog = { viewModel.showDeleteConfirmDialog(it) },
-                onConfirmDelete = { viewModel.deleteUsenet() },
+                onConfirmDelete = {
+                    viewModel.showDeleteConfirmDialog(false)
+                    onDelete()
+                },
             )
-            DeletingOverlay(visible = uiState.isDeleting)
         }
     }
 }
@@ -773,7 +772,7 @@ private fun UsenetActionsCard(
             FilledTonalButton(
                 onClick = onDownloadZip,
                 modifier = Modifier.fillMaxWidth(),
-                enabled = item.cached && !uiState.isDownloading && !uiState.isDeleting,
+                enabled = item.cached && !uiState.isDownloading,
             ) {
                 if (uiState.isDownloading) {
                     CircularProgressIndicator(
@@ -800,7 +799,6 @@ private fun UsenetActionsCard(
                     progress = uiState.unlockProgress,
                     hasUnlocked = uiState.unlockedFiles.isNotEmpty(),
                     onClick = onUnlockAllMedia,
-                    enabled = !uiState.isDeleting,
                 )
             }
 
@@ -811,7 +809,7 @@ private fun UsenetActionsCard(
                     SingleVideoShortcut(
                         fileName = video.name,
                         sizeText = convertToSize(video.size),
-                        enabled = !uiState.isDownloading && !uiState.isDeleting,
+                        enabled = !uiState.isDownloading,
                         onClick = { onDownloadDirect(video.id, video.name) },
                     )
                 }
@@ -819,7 +817,6 @@ private fun UsenetActionsCard(
                 is MultiFileVideos.Many -> {
                     MultipleVideosNotice(
                         count = videos.count,
-                        enabled = !uiState.isDeleting,
                         onShowVideos = onShowVideos,
                     )
                 }
@@ -840,7 +837,7 @@ private fun UsenetActionsCard(
                 OutlinedButton(
                     onClick = onRefresh,
                     modifier = Modifier.fillMaxWidth(),
-                    enabled = !uiState.isRefreshing && !uiState.isDeleting,
+                    enabled = !uiState.isRefreshing,
                 ) {
                     if (uiState.isRefreshing) {
                         CircularProgressIndicator(
@@ -863,24 +860,16 @@ private fun UsenetActionsCard(
             OutlinedButton(
                 onClick = onDelete,
                 modifier = Modifier.fillMaxWidth(),
-                enabled = !uiState.isDeleting,
                 colors =
                     ButtonDefaults.outlinedButtonColors(
                         contentColor = MaterialTheme.colorScheme.error,
                     ),
             ) {
-                if (uiState.isDeleting) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(18.dp),
-                        strokeWidth = 2.dp,
-                    )
-                } else {
-                    Icon(
-                        painter = painterResource(id = R.drawable.ic_delete),
-                        contentDescription = null,
-                        modifier = Modifier.size(20.dp),
-                    )
-                }
+                Icon(
+                    painter = painterResource(id = R.drawable.ic_delete),
+                    contentDescription = null,
+                    modifier = Modifier.size(20.dp),
+                )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(text = stringResource(id = R.string.action_delete))
             }

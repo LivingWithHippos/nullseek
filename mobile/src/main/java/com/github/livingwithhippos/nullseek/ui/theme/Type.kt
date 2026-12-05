@@ -3,6 +3,7 @@ package com.github.livingwithhippos.nullseek.ui.theme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
@@ -57,3 +58,31 @@ object CustomTypography {
                 fontSize = 20.sp,
             )
 }
+
+// how much heavier text gets with bold text on, the same step Android uses for its own bold text
+private const val BOLD_TEXT_WEIGHT_STEP = 300
+
+internal fun FontWeight?.bolder(): FontWeight =
+    FontWeight(((this ?: FontWeight.Normal).weight + BOLD_TEXT_WEIGHT_STEP).coerceAtMost(FontWeight.Black.weight))
+
+private fun TextStyle.bolder(): TextStyle = copy(fontWeight = fontWeight.bolder())
+
+/** Every style one step heavier, for the bold text setting. */
+internal fun Typography.bolder(): Typography =
+    copy(
+        displayLarge = displayLarge.bolder(),
+        displayMedium = displayMedium.bolder(),
+        displaySmall = displaySmall.bolder(),
+        headlineLarge = headlineLarge.bolder(),
+        headlineMedium = headlineMedium.bolder(),
+        headlineSmall = headlineSmall.bolder(),
+        titleLarge = titleLarge.bolder(),
+        titleMedium = titleMedium.bolder(),
+        titleSmall = titleSmall.bolder(),
+        bodyLarge = bodyLarge.bolder(),
+        bodyMedium = bodyMedium.bolder(),
+        bodySmall = bodySmall.bolder(),
+        labelLarge = labelLarge.bolder(),
+        labelMedium = labelMedium.bolder(),
+        labelSmall = labelSmall.bolder(),
+    )
