@@ -1,6 +1,11 @@
 package com.github.livingwithhippos.nullseek.ui.utils
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -25,6 +30,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -33,13 +39,29 @@ import com.github.livingwithhippos.nullseek.core.R
 import com.github.livingwithhippos.nullseek.ui.theme.NullSeekTheme
 
 @Composable
-fun ExtendableFabMenu(
+fun BoxScope.ExtendableFabMenu(
     onNewDownload: () -> Unit,
     showSettings: () -> Unit,
     modifier: Modifier = Modifier,
     showNewDownload: Boolean = true,
 ) {
     var expanded by rememberSaveable { mutableStateOf(false) }
+
+    BackHandler(enabled = expanded) { expanded = false }
+
+    // invisible layer over the parent box: any touch outside the menu closes it, without reaching what's below
+    if (expanded) {
+        Box(
+            Modifier
+                .matchParentSize()
+                .pointerInput(Unit) {
+                    awaitEachGesture {
+                        awaitFirstDown(requireUnconsumed = false).consume()
+                        expanded = false
+                    }
+                },
+        )
+    }
 
     Column(
         modifier = modifier.padding(16.dp),
@@ -122,10 +144,12 @@ fun ExtendableFabMenu(
 fun ExtendableFabMenuPreview() {
     NullSeekTheme {
         Surface(modifier = Modifier.padding(16.dp)) {
-            ExtendableFabMenu(
-                onNewDownload = {},
-                showSettings = {},
-            )
+            Box {
+                ExtendableFabMenu(
+                    onNewDownload = {},
+                    showSettings = {},
+                )
+            }
         }
     }
 }
