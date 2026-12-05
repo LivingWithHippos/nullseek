@@ -87,6 +87,8 @@ fun TorrentsScreen(
     }
     // kept here so the query survives opening/closing the details
     var query by rememberSaveable { mutableStateOf("") }
+    // kept here too, so the scroll position survives opening/closing the details
+    val listState = rememberLazyListState()
 
     // todo: manage showing 2 panes with the torrent details if selected
 
@@ -108,6 +110,7 @@ fun TorrentsScreen(
             modifier = modifier,
             context = context,
             lazyPagingItems = lazyPagingItems,
+            listState = listState,
             query = query,
             onQueryChange = { query = it },
             loadDetails = loadDetails
@@ -120,11 +123,11 @@ private fun TorrentsScreen(
     modifier: Modifier = Modifier,
     context: Context = LocalContext.current,
     lazyPagingItems: LazyPagingItems<DebridTorrent>,
+    listState: LazyListState,
     query: String,
     onQueryChange: (String) -> Unit,
     loadDetails: (torrent: DebridTorrent) -> Unit
 ) {
-    val listState: LazyListState = rememberLazyListState()
     val find = rememberFindInListState(lazyPagingItems, query, listState) { it.name }
 
     Column(

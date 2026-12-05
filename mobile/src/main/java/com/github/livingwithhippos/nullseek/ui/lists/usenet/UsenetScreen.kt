@@ -86,6 +86,8 @@ fun UsenetScreen(
     }
     // kept here so the query survives opening/closing the details
     var query by rememberSaveable { mutableStateOf("") }
+    // kept here too, so the scroll position survives opening/closing the details
+    val listState = rememberLazyListState()
 
     if (usenet != null) {
         UsenetDetailScreen(
@@ -104,6 +106,7 @@ fun UsenetScreen(
             modifier = modifier,
             context = context,
             lazyPagingItems = lazyPagingItems,
+            listState = listState,
             query = query,
             onQueryChange = { query = it },
             loadDetails = loadDetails
@@ -116,11 +119,11 @@ private fun UsenetScreen(
     modifier: Modifier = Modifier,
     context: Context = LocalContext.current,
     lazyPagingItems: LazyPagingItems<DebridDownload>,
+    listState: LazyListState,
     query: String,
     onQueryChange: (String) -> Unit,
     loadDetails: (usenetDownload: DebridDownload) -> Unit
 ) {
-    val listState: LazyListState = rememberLazyListState()
     val find = rememberFindInListState(lazyPagingItems, query, listState) { it.name }
 
     Column(
