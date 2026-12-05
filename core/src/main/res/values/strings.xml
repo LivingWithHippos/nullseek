@@ -434,7 +434,7 @@
     <string name="download_link_direct">Direct link</string>
     <string name="download_link_zipped_hint">Zipped links can\'t be streamed. Download a single media file for a direct link.</string>
     <string name="download_mixed_notice">Downloading everything creates a zip. To stream, use the button above or select a video from the file list below.</string>
-    <string name="download_largest_video">Download only the video</string>
+    <string name="download_largest_video">Generate link only for video</string>
     <string name="download_multiple_videos_title">%1$d videos found</string>
     <string name="download_multiple_videos_notice">Pick a video from the file list to get its streamable link.</string>
     <string name="download_show_videos">Show videos</string>
@@ -615,6 +615,8 @@
     <string name="save_playlist">Save M3U8 playlist</string>
     <string name="playlist_sort_title">Sort playlists alphabetically</string>
     <string name="playlist_sort_summary">Order the files of saved M3U8 playlists by name, numbers in order (useful for series)</string>
+    <string name="playlist_subtitles_title">Subtitles in playlists</string>
+    <string name="playlist_subtitles_summary">Adds the unlocked subtitles to each video for VLC. Links for all media also gets the subtitle links</string>
     <string name="playlist_saved">Playlist saved to Downloads</string>
     <string name="playlist_save_failed">Failed to save the playlist</string>
     <string name="playlist_no_app">No app can open the playlist</string>

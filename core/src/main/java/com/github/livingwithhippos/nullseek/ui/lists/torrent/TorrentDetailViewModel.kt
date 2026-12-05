@@ -32,6 +32,7 @@ import com.github.livingwithhippos.nullseek.ui.lists.ListsInvalidator
 import com.github.livingwithhippos.nullseek.ui.lists.PLAYLIST_MIME_TYPE
 import com.github.livingwithhippos.nullseek.ui.lists.UnlockedFile
 import com.github.livingwithhippos.nullseek.ui.lists.buildM3u8Playlist
+import com.github.livingwithhippos.nullseek.ui.lists.isPlayableMedia
 import com.github.livingwithhippos.nullseek.ui.lists.mediaFiles
 import com.github.livingwithhippos.nullseek.ui.lists.notUnlockedIn
 import com.github.livingwithhippos.nullseek.ui.lists.playlistFileName
@@ -183,6 +184,10 @@ class TorrentDetailViewModel(
             started = SharingStarted.WhileSubscribed(5000),
             initialValue = false,
         )
+
+    // read when unlocking, so it must be current without a collector
+    private val playlistIncludeSubtitles: StateFlow<Boolean> =
+        preferencesRepository.playlistIncludeSubtitles.stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     fun playOnMedia(
         service: ExternalService,
@@ -584,7 +589,7 @@ class TorrentDetailViewModel(
         val torrent = _uiState.value.torrent ?: return
         unlockFiles(
             torrent.files
-                .mediaFiles()
+                .mediaFiles(includeSubtitles = playlistIncludeSubtitles.value)
                 .map { it.id }
                 .toSet(),
         )
@@ -599,10 +604,11 @@ class TorrentDetailViewModel(
     fun savePlaylist(context: Context) {
         val item = _uiState.value.torrent ?: return
         val files = _uiState.value.unlockedFiles
-        if (files.none { !it.failed }) return
+        if (files.none { it.isPlayableMedia }) return
         viewModelScope.launch {
             val sortByName = preferencesRepository.playlistSortByName.first()
-            val playlist = buildM3u8Playlist(files, sortByName)
+            val includeSubtitles = preferencesRepository.playlistIncludeSubtitles.first()
+            val playlist = buildM3u8Playlist(files, sortByName, includeSubtitles)
             val saved =
                 withContext(Dispatchers.IO) {
                     saveFileToPublicDownloads(

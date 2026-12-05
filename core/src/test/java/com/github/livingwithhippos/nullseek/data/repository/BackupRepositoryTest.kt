@@ -45,6 +45,7 @@ class BackupRepositoryTest {
                         boldText = true,
                         highContrast = true,
                         reduceMotion = true,
+                        playlistIncludeSubtitles = true,
                         externalDisclaimerAccepted = true,
                     ),
                 providers =

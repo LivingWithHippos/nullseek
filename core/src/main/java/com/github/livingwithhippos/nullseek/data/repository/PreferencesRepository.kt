@@ -94,6 +94,7 @@ class PreferencesRepository(
     private val playlistSortByNameKey = booleanPreferencesKey("playlist_sort_by_name")
     private val imdbDetailsExpandedKey = booleanPreferencesKey("imdb_details_expanded")
     private val filterFilesFullPathKey = booleanPreferencesKey("filter_files_full_path")
+    private val playlistIncludeSubtitlesKey = booleanPreferencesKey("playlist_include_subtitles")
 
     private val searchSortOptionKey = stringPreferencesKey("search_sort_option")
     private val searchSortAscendingKey = booleanPreferencesKey("search_sort_ascending")
@@ -217,6 +218,11 @@ class PreferencesRepository(
             }
         }
     }
+
+    // off by default: playlists only list the media files
+    val playlistIncludeSubtitles: Flow<Boolean> = flag(playlistIncludeSubtitlesKey)
+
+    suspend fun setPlaylistIncludeSubtitles(enabled: Boolean) = setFlag(playlistIncludeSubtitlesKey, enabled)
 
     val boldText: Flow<Boolean> = flag(boldTextKey)
 

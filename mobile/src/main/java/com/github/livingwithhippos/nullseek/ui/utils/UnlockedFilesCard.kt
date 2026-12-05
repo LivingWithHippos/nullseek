@@ -113,6 +113,7 @@ import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 import com.github.livingwithhippos.nullseek.ui.theme.reducedExit
 import com.github.livingwithhippos.nullseek.ui.theme.reducedEnter
+import com.github.livingwithhippos.nullseek.ui.lists.isPlayableMedia
 
 // small lists don't need a search field
 private const val UNLOCKED_SEARCH_MIN_FILES = 5
@@ -192,7 +193,7 @@ fun UnlockedFilesCard(
                 )
             }
 
-            if (onSavePlaylist != null && files.any { !it.failed }) {
+            if (onSavePlaylist != null && files.any { it.isPlayableMedia }) {
                 OutlinedButton(
                     onClick = onSavePlaylist,
                     modifier = Modifier.fillMaxWidth(),

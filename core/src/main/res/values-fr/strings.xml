@@ -605,6 +605,8 @@
     <string name="save_playlist">Enregistrer la playlist M3U8</string>
     <string name="playlist_sort_title">Trier les playlists par ordre alphabétique</string>
     <string name="playlist_sort_summary">Trie par nom les fichiers des playlists M3U8 enregistrées, avec les numéros dans l\'ordre (utile pour les séries)</string>
+    <string name="playlist_subtitles_title">Sous-titres dans les playlists</string>
+    <string name="playlist_subtitles_summary">Ajoute les sous-titres débloqués à chaque vidéo pour VLC. Liens pour tous les médias récupère aussi les liens des sous-titres</string>
     <string name="playlist_saved">Playlist enregistrée dans Téléchargements</string>
     <string name="playlist_save_failed">Impossible d\'enregistrer la playlist</string>
     <string name="playlist_no_app">Aucune application ne peut ouvrir la playlist</string>

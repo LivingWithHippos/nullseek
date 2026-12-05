@@ -88,6 +88,7 @@ fun SettingsScreen(
     val searchAutoAddDownload by viewModel.searchAutoAddDownload.collectAsStateWithLifecycle()
     val searchCheckCache by viewModel.searchCheckCache.collectAsStateWithLifecycle()
     val playlistSortByName by viewModel.playlistSortByName.collectAsStateWithLifecycle()
+    val playlistIncludeSubtitles by viewModel.playlistIncludeSubtitles.collectAsStateWithLifecycle()
     val imdbDetailsExpanded by viewModel.imdbDetailsExpanded.collectAsStateWithLifecycle()
     val filterFilesFullPath by viewModel.filterFilesFullPath.collectAsStateWithLifecycle()
     val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
@@ -183,6 +184,8 @@ fun SettingsScreen(
             onSearchCheckCacheChanged = { viewModel.setSearchCheckCache(it) },
             playlistSortByName = playlistSortByName,
             onPlaylistSortByNameChanged = { viewModel.setPlaylistSortByName(it) },
+            playlistIncludeSubtitles = playlistIncludeSubtitles,
+            onPlaylistIncludeSubtitlesChanged = { viewModel.setPlaylistIncludeSubtitles(it) },
             imdbDetailsExpanded = imdbDetailsExpanded,
             onImdbDetailsExpandedChanged = { viewModel.setImdbDetailsExpanded(it) },
             filterFilesFullPath = filterFilesFullPath,
@@ -244,6 +247,8 @@ fun SettingsScreen(
     onSearchCheckCacheChanged: (Boolean) -> Unit = {},
     playlistSortByName: Boolean = false,
     onPlaylistSortByNameChanged: (Boolean) -> Unit = {},
+    playlistIncludeSubtitles: Boolean = false,
+    onPlaylistIncludeSubtitlesChanged: (Boolean) -> Unit = {},
     imdbDetailsExpanded: Boolean = false,
     onImdbDetailsExpandedChanged: (Boolean) -> Unit = {},
     filterFilesFullPath: Boolean = false,
@@ -394,6 +399,13 @@ fun SettingsScreen(
                     summary = R.string.playlist_sort_summary,
                     checked = playlistSortByName,
                     onCheckedChange = onPlaylistSortByNameChanged,
+                )
+
+                SwitchSettingCard(
+                    title = R.string.playlist_subtitles_title,
+                    summary = R.string.playlist_subtitles_summary,
+                    checked = playlistIncludeSubtitles,
+                    onCheckedChange = onPlaylistIncludeSubtitlesChanged,
                 )
 
                 SwitchSettingCard(

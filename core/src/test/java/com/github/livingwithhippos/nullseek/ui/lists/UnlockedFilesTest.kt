@@ -33,6 +33,11 @@ class UnlockedFilesTest {
     }
 
     @Test
+    fun mediaFilesCanIncludeSubtitles() {
+        assertEquals(listOf(1, 2, 3, 6), files.mediaFiles(includeSubtitles = true).map { it.id })
+    }
+
+    @Test
     fun filesAreUnlockedInOrderWithProgress() =
         runBlocking {
             val progress = mutableListOf<Pair<Int, Int>?>()

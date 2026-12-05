@@ -130,6 +130,13 @@ class SettingsViewModel(
             initialValue = TextScale.DEFAULT,
         )
 
+    val playlistIncludeSubtitles: StateFlow<Boolean> =
+        preferencesRepository.playlistIncludeSubtitles.stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = false,
+        )
+
     val boldText: StateFlow<Boolean> =
         preferencesRepository.boldText.stateIn(
             scope = viewModelScope,
@@ -218,6 +225,10 @@ class SettingsViewModel(
 
     fun setTextScale(scale: TextScale) {
         viewModelScope.launch { preferencesRepository.setTextScale(scale) }
+    }
+
+    fun setPlaylistIncludeSubtitles(enabled: Boolean) {
+        viewModelScope.launch { preferencesRepository.setPlaylistIncludeSubtitles(enabled) }
     }
 
     fun setBoldText(enabled: Boolean) {

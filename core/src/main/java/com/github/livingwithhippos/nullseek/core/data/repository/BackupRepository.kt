@@ -86,6 +86,7 @@ data class PreferencesBackup(
     val searchCheckCache: Boolean? = null,
     val playlistSortByName: Boolean? = null,
     val imdbDetailsExpanded: Boolean? = null,
+    val playlistIncludeSubtitles: Boolean? = null,
     val searchSortOption: String? = null,
     val searchSortAscending: Boolean? = null,
     val searchMode: String? = null,
@@ -299,6 +300,7 @@ class BackupRepositoryImpl(
     private val boldTextKey = booleanPreferencesKey("bold_text")
     private val highContrastKey = booleanPreferencesKey("high_contrast")
     private val reduceMotionKey = booleanPreferencesKey("reduce_motion")
+    private val playlistIncludeSubtitlesKey = booleanPreferencesKey("playlist_include_subtitles")
     private val externalDisclaimerAcceptedKey = booleanPreferencesKey("external_disclaimer_accepted")
 
     override suspend fun createBackupJson(): Result<String> =
@@ -392,6 +394,7 @@ class BackupRepositoryImpl(
             searchCheckCache = preferences[searchCheckCacheKey],
             playlistSortByName = preferences[playlistSortByNameKey],
             imdbDetailsExpanded = preferences[imdbDetailsExpandedKey],
+            playlistIncludeSubtitles = preferences[playlistIncludeSubtitlesKey],
             searchSortOption = preferences[searchSortOptionKey],
             searchSortAscending = preferences[searchSortAscendingKey],
             searchMode = preferences[searchModeKey],
@@ -421,6 +424,7 @@ class BackupRepositoryImpl(
             backup.searchCheckCache?.let { preferences[searchCheckCacheKey] = it }
             backup.playlistSortByName?.let { preferences[playlistSortByNameKey] = it }
             backup.imdbDetailsExpanded?.let { preferences[imdbDetailsExpandedKey] = it }
+            backup.playlistIncludeSubtitles?.let { preferences[playlistIncludeSubtitlesKey] = it }
             backup.searchSortOption?.let { preferences[searchSortOptionKey] = it }
             backup.searchSortAscending?.let { preferences[searchSortAscendingKey] = it }
             backup.searchMode?.let { preferences[searchModeKey] = it }

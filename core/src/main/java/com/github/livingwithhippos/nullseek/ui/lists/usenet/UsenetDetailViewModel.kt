@@ -18,6 +18,7 @@ import com.github.livingwithhippos.nullseek.data.repository.PreferencesRepositor
 import com.github.livingwithhippos.nullseek.ui.lists.PLAYLIST_MIME_TYPE
 import com.github.livingwithhippos.nullseek.ui.lists.UnlockedFile
 import com.github.livingwithhippos.nullseek.ui.lists.buildM3u8Playlist
+import com.github.livingwithhippos.nullseek.ui.lists.isPlayableMedia
 import com.github.livingwithhippos.nullseek.ui.lists.mediaFiles
 import com.github.livingwithhippos.nullseek.ui.lists.notUnlockedIn
 import com.github.livingwithhippos.nullseek.ui.lists.playlistFileName
@@ -140,6 +141,10 @@ class UsenetDetailViewModel(
             started = SharingStarted.WhileSubscribed(5000),
             initialValue = false,
         )
+
+    // read when unlocking, so it must be current without a collector
+    private val playlistIncludeSubtitles: StateFlow<Boolean> =
+        preferencesRepository.playlistIncludeSubtitles.stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     fun playOnMedia(
         service: ExternalService,
@@ -375,7 +380,7 @@ class UsenetDetailViewModel(
         val item = _uiState.value.usenet ?: return
         if (!item.cached || _uiState.value.unlockProgress != null) return
         val accountId = _uiState.value.accountId
-        val targets = item.files.mediaFiles().notUnlockedIn(_uiState.value.unlockedFiles)
+        val targets = item.files.mediaFiles(includeSubtitles = playlistIncludeSubtitles.value).notUnlockedIn(_uiState.value.unlockedFiles)
         if (targets.isEmpty()) {
             viewModelScope.launch { _events.emit(UsenetDetailEvent.ShowMessage("These files are already unlocked")) }
             return
@@ -408,10 +413,11 @@ class UsenetDetailViewModel(
     fun savePlaylist(context: Context) {
         val item = _uiState.value.usenet ?: return
         val files = _uiState.value.unlockedFiles
-        if (files.none { !it.failed }) return
+        if (files.none { it.isPlayableMedia }) return
         viewModelScope.launch {
             val sortByName = preferencesRepository.playlistSortByName.first()
-            val playlist = buildM3u8Playlist(files, sortByName)
+            val includeSubtitles = preferencesRepository.playlistIncludeSubtitles.first()
+            val playlist = buildM3u8Playlist(files, sortByName, includeSubtitles)
             val saved =
                 withContext(Dispatchers.IO) {
                     saveFileToPublicDownloads(

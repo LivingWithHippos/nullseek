@@ -326,6 +326,7 @@ private fun DownloadSettings(viewModel: SettingsViewModel) {
     val checkCache by viewModel.searchCheckCache.collectAsStateWithLifecycle()
     val fullPath by viewModel.filterFilesFullPath.collectAsStateWithLifecycle()
     val playlistSort by viewModel.playlistSortByName.collectAsStateWithLifecycle()
+    val playlistSubtitles by viewModel.playlistIncludeSubtitles.collectAsStateWithLifecycle()
 
     DownloadFormatSettings(selected = zipMode, onSelect = viewModel::setDownloadZipMode)
     SectionCard {
@@ -334,6 +335,12 @@ private fun DownloadSettings(viewModel: SettingsViewModel) {
             summary = stringResource(R.string.playlist_sort_summary),
             checked = playlistSort,
             onCheckedChange = viewModel::setPlaylistSortByName,
+        )
+        SwitchRow(
+            title = stringResource(R.string.playlist_subtitles_title),
+            summary = stringResource(R.string.playlist_subtitles_summary),
+            checked = playlistSubtitles,
+            onCheckedChange = viewModel::setPlaylistIncludeSubtitles,
         )
     }
     DefaultSeedingSettings(selected = defaultSeeding, onSelect = viewModel::setDefaultSeedingOption)
